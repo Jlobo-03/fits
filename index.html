@@ -48,10 +48,14 @@ h2{font-family:Fraunces,Georgia,serif;font-size:19px;font-weight:600;margin:28px
 .it .dot{width:14px;height:14px;border-radius:50%;border:1px solid rgba(128,128,128,.3)}
 .it.out{opacity:.45;text-decoration:line-through}
 .hist{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px}
-.h{padding:10px 0;border-top:1px solid var(--line);font-size:13px}
+.h{display:block;width:100%;text-align:left;background:none;border:0;color:var(--ink);font:13px Inter,sans-serif;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
 .h:first-child{border-top:0}
+.hrow{display:flex;justify-content:space-between}.chev{color:var(--muted);font-size:16px;line-height:1}
+.hs{color:var(--muted)}
+.hd{margin-top:8px;display:grid;gap:5px}
+.hr{display:flex;align-items:center;gap:8px}.hr .dot{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid rgba(128,128,128,.3)}
+.hl{color:var(--muted);width:118px;flex:none}
 .h b{font-weight:600}
-.h span{color:var(--muted)}
 .link{background:none;border:0;color:var(--muted);text-decoration:underline;font:13px Inter,sans-serif;cursor:pointer;padding:6px 0}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -112,7 +116,7 @@ h2{font-family:Fraunces,Georgia,serif;font-size:19px;font-weight:600;margin:28px
 </div>
 
 <div class="bar"><div class="in">
-  <button class="btn" id="backBtn" title="Previous fit">←</button>
+  <button class="btn" id="backBtn" title="Previous fit">← Back</button>
   <button class="btn primary" id="newBtn">New fit</button>
   <button class="btn" id="woreBtn">Wearing this</button>
 </div></div>
@@ -195,6 +199,12 @@ const WARDROBE = {
     {id:'ou-black',   name:'Black overcoat',              color:'black', kind:'overcoat'},
     {id:'ou-trench',  name:'Beige trench coat',           color:'beige', kind:'trench'}
   ],
+  gloves: [
+    {id:'gl-black', name:'Black gloves', color:'black'}
+  ],
+  scarves: [
+    {id:'sc-grey', name:'Grey scarf', color:'grey'}
+  ],
   ties: [
     {id:'ti-navy',name:'Navy tie',color:'navy',w:1.3},{id:'ti-burg',name:'Burgundy tie',color:'burgundy',w:1.3},
     {id:'ti-forest',name:'Forest green tie',color:'forest'},{id:'ti-brown',name:'Brown tie',color:'brown',w:.8},
@@ -254,7 +264,7 @@ function tieSuit(t, c){
 
 /* ---------------- state ---------------- */
 const KEY='fitgen.v1';
-let st = {mode:'bc', outer:false, tie:false, separates:true, out:[], hist:[]};
+let st = {mode:'bc', outer:false, tie:false, scarf:false, gloves:false, separates:true, out:[], hist:[]};
 try { const s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s) st=Object.assign(st,s); } catch(e){}
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
 
@@ -268,10 +278,11 @@ applyEdits();
 let fit=null, locks={}, prev=[];
 
 function slots(){
-  if (st.mode==='suit') return ['suit','shirt','tie','shoes','watch'].concat(st.outer?['outer']:[]);
-  return ['shirt','knit','layer','pants','shoes','watch'].concat(st.tie?['tie']:[]).concat(st.outer?['outer']:[]);
+  const extras = (st.outer?['outer']:[]).concat(st.scarf&&WARDROBE.scarves.length?['scarf']:[]).concat(st.gloves&&WARDROBE.gloves.length?['gloves']:[]);
+  if (st.mode==='suit') return ['suit','shirt','tie','shoes','watch'].concat(extras);
+  return ['shirt','knit','layer','pants','shoes','watch'].concat(st.tie?['tie']:[]).concat(extras);
 }
-const SOURCE = {shirt:'shirts',knit:'knits',layer:'layers',pants:'pants',suit:'suits',shoes:'shoes',watch:'watches',outer:'outer',tie:'ties'};
+const SOURCE = {shirt:'shirts',knit:'knits',layer:'layers',pants:'pants',suit:'suits',shoes:'shoes',watch:'watches',outer:'outer',tie:'ties',gloves:'gloves',scarf:'scarves'};
 
 function recentIds(){
   const cut = Date.now() - 3*864e5, s=new Set();
@@ -344,6 +355,18 @@ function score(f){
       if (L.kind!=='blazer') s *= (O.kind==='jacket' ? .3 : .45);
     }
   }
+  if (f.scarf){
+    const top = f.outer || (st.mode==='suit' ? f.suit : (real(f.layer) || real(f.knit) || S));
+    s *= pair(f.scarf.color, top.color, .45);
+    if (f.tie && TIE_FAMILY[f.tie.color]===f.scarf.color) s *= .7;
+  }
+  if (f.gloves){
+    const G=f.gloves;
+    if (G.color==='brown' && Sh.color==='black') s *= .5;
+    if (G.color==='black' && Sh.color==='brown') s *= .8;
+    if (f.outer) s *= pair(G.color, f.outer.color, .9);
+    if (f.scarf) s *= pair(G.color, f.scarf.color, .9);
+  }
   return s;
 }
 
@@ -387,12 +410,12 @@ function derived(){
 }
 function rowsDef(){
   return st.mode==='suit'
-    ? [['outer','Outerwear'],['suit','Suit'],['shirt','Shirt'],['tie','Tie'],['belt','Belt'],['shoes','Shoes'],['socks','Socks'],['watch','Watch']]
-    : [['outer','Outerwear'],['layer','Vest / blazer'],['knit','Knit / quarter-zip'],['shirt','Shirt'],['tie','Tie'],['pants','Pants'],['belt','Belt'],['shoes','Shoes'],['socks','Socks'],['watch','Watch']];
+    ? [['outer','Outerwear'],['scarf','Scarf'],['gloves','Gloves'],['suit','Suit'],['shirt','Shirt'],['tie','Tie'],['belt','Belt'],['shoes','Shoes'],['socks','Socks'],['watch','Watch']]
+    : [['outer','Outerwear'],['scarf','Scarf'],['gloves','Gloves'],['layer','Vest / blazer'],['knit','Knit / quarter-zip'],['shirt','Shirt'],['tie','Tie'],['pants','Pants'],['belt','Belt'],['shoes','Shoes'],['socks','Socks'],['watch','Watch']];
 }
 function render(){
   document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===st.mode));
-  const chips=[['outer','Outerwear'],...(st.mode==='bc'?[['tie','Tie'],['separates','Suit separates']]:[])];
+  const chips=[['outer','Outerwear'],...(st.mode==='bc'?[['tie','Tie']]:[]),['scarf','Scarf'],['gloves','Gloves'],...(st.mode==='bc'?[['separates','Suit separates']]:[])];
   document.getElementById('chips').innerHTML = chips.map(([k,l])=>`<button class="chip ${st[k]?'on':''}" data-chip="${k}">${l}</button>`).join('');
 
   const d=derived(), sl=slots();
@@ -417,24 +440,30 @@ function render(){
   document.getElementById('backBtn').disabled = !prev.length;
   renderHist(); renderWardrobe();
 }
+let openHist=-1;
 function renderHist(){
   const el=document.getElementById('hist');
   if (!st.hist.length){ el.innerHTML='<p class="hint">Nothing logged yet.</p>'; return; }
-  el.innerHTML = '<div class="hist">'+st.hist.slice(0,7).map(h=>{
+  el.innerHTML = '<div class="hist">'+st.hist.slice(0,7).map((h,i)=>{
     const dt=new Date(h.date).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
-    return `<div class="h"><b>${dt}</b> <span>· ${h.summary}</span></div>`;
+    const open=openHist===i;
+    const det = !open ? '' : (h.items
+      ? '<div class="hd">'+h.items.map(x=>`<div class="hr"><span class="dot" style="background:${COLORS[x[2]]||'#999'}"></span><span class="hl">${x[0]}</span><span>${x[1]}</span></div>`).join('')+'</div>'
+      : '<div class="hd"><span class="hl">Logged before full details were saved.</span></div>');
+    return `<button class="h" data-h="${i}"><div class="hrow"><b>${dt}</b><span class="chev">${open?'−':'+'}</span></div><span class="hs">${h.summary}</span>${det}</button>`;
   }).join('')+'</div><button class="link" id="clearHist">Clear history</button>';
-  document.getElementById('clearHist').onclick=()=>{ st.hist=[]; save(); render(); };
+  document.getElementById('clearHist').onclick=()=>{ st.hist=[]; openHist=-1; save(); render(); };
+  el.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.h; openHist = openHist===i ? -1 : i; renderHist(); });
 }
 let editing=false;
-const CAT_LABEL = {shirts:'Shirt',knits:'Sweater / quarter-zip',layers:'Vest / blazer',pants:'Pants',suits:'Suit',outer:'Outerwear',shoes:'Shoes',watches:'Watch'};
+const CAT_LABEL = {shirts:'Shirt',knits:'Sweater / quarter-zip',layers:'Vest / blazer',pants:'Pants',suits:'Suit',outer:'Outerwear',scarves:'Scarf',gloves:'Gloves',shoes:'Shoes',watches:'Watch'};
 const KINDS = {knits:[['sweater','Sweater'],['qz','Quarter-zip']],
                layers:[['gilet','Puffer / quilted vest'],['waistcoat','Suit-style vest'],['blazer','Blazer / sport coat']],
                outer:[['jacket','Jacket'],['overcoat','Overcoat'],['trench','Trench / raincoat']],
                watches:[['steel','Metal bracelet'],['brown','Brown leather strap'],['black','Black leather strap']]};
 const MUST_KEEP = ['shirts','pants','shoes','watches','suits'];
 const colorName = c => ({cottoncandy:'Cotton candy blue',powderblue:'Powder blue',skyblue:'Sky blue',lightblue:'Light blue',greybrown:'Grey-brown'}[c] || cap(c));
-const WARD_GROUPS=[['Shirts','shirts'],['Knits & quarter-zips','knits'],['Vests & blazers','layers'],['Pants','pants'],['Suits','suits'],['Outerwear','outer'],['Shoes','shoes'],['Watches','watches']];
+const WARD_GROUPS=[['Shirts','shirts'],['Knits & quarter-zips','knits'],['Vests & blazers','layers'],['Pants','pants'],['Suits','suits'],['Outerwear','outer'],['Scarves','scarves'],['Gloves','gloves'],['Shoes','shoes'],['Watches','watches']];
 
 function renderWardrobe(){
   document.getElementById('wardHint').textContent = editing
@@ -488,7 +517,7 @@ document.getElementById('chips').onclick=e=>{
   const k=e.target.dataset.chip; if(!k) return;
   st[k]=!st[k]; save();
   if (k==='separates' && !st.separates){ ['layer','pants'].forEach(s=>{ if(fit[s]&&fit[s].separate){ delete fit[s]; locks[s]=false; } }); }
-  if (!st[k] && (k==='outer'||k==='tie')) { delete fit[k]; locks[k]=false; }
+  if (!st[k] && ['outer','tie','scarf','gloves'].includes(k)) { delete fit[k]; locks[k]=false; }
   fillSlotsQuietly(); render();
 };
 document.getElementById('fit').onclick=e=>{
@@ -530,9 +559,9 @@ document.getElementById('wardrobe').onclick=e=>{
   render();
 };
 /* ---------------- build around a piece ---------------- */
-const CAT_SLOT = {outer:'outer',layers:'layer',knits:'knit',shirts:'shirt',pants:'pants',suits:'suit',shoes:'shoes',watches:'watch',ties:'tie'};
+const CAT_SLOT = {outer:'outer',layers:'layer',knits:'knit',shirts:'shirt',pants:'pants',suits:'suit',shoes:'shoes',watches:'watch',ties:'tie',gloves:'gloves',scarves:'scarf'};
 const AROUND_GROUPS = [['Outerwear','outer'],['Vests & blazers','layers'],['Knits & quarter-zips','knits'],['Shirts','shirts'],
-                       ['Pants','pants'],['Suits','suits'],['Shoes','shoes'],['Watches','watches'],['Ties','ties']];
+                       ['Pants','pants'],['Suits','suits'],['Shoes','shoes'],['Watches','watches'],['Ties','ties'],['Scarves','scarves'],['Gloves','gloves']];
 function renderAround(){
   document.getElementById('aroundList').innerHTML = AROUND_GROUPS.map(([t,k])=>
     `<div class="grp">${t}</div><div class="items">`+
@@ -543,6 +572,8 @@ function buildAround(cat,id){
   const slot=CAT_SLOT[cat], item=WARDROBE[cat].find(i=>i.id===id), oldMode=st.mode;
   if (slot==='suit') st.mode='suit'; else if (['knit','layer','pants'].includes(slot)) st.mode='bc';
   if (slot==='outer') st.outer=true;
+  if (slot==='scarf') st.scarf=true;
+  if (slot==='gloves') st.gloves=true;
   if (slot==='tie' && st.mode==='bc') st.tie=true;
   if (item.separate) st.separates=true;
   st.out = st.out.filter(x=>x!==id); save();
@@ -560,7 +591,10 @@ document.getElementById('backBtn').onclick=()=>{ if(!prev.length) return; fit=pr
 document.getElementById('woreBtn').onclick=()=>{
   const ids={}; slots().forEach(s=>{ if(fit[s] && !fit[s].none) ids[s]=fit[s].id; });
   const main = st.mode==='suit' ? [fit.suit,fit.shirt,fit.tie] : [real(fit.layer),real(fit.knit),fit.shirt,fit.pants];
-  st.hist.unshift({date:new Date().toISOString(), ids, summary: main.filter(Boolean).map(x=>x.name.replace(' (as a blazer)','')).join(' · ')});
+  const d=derived(), sl=slots(), items=[];
+  rowsDef().forEach(([slot,label])=>{ const der=slot==='belt'||slot==='socks'; if(!der && !sl.includes(slot)) return;
+    const it=der?d[slot]:fit[slot]; if(it && !it.none) items.push([label, it.name.replace(' (as a blazer)',''), it.color]); });
+  st.hist.unshift({date:new Date().toISOString(), ids, items, summary: main.filter(Boolean).map(x=>x.name.replace(' (as a blazer)','')).join(' · ')});
   st.hist = st.hist.slice(0,30); save(); render();
   toast('Logged. These pieces get picked less for 3 days.');
 };
