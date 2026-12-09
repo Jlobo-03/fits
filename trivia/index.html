@@ -2,960 +2,1398 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>3</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Trivia">
 <style>
   :root{
-    --bg:#0d1a2b;
-    --bg2:#122439;
-    --panel:#0f2036;
-    --text:#eef2f6;
-    --muted:#8ea3bb;
-    --line:rgba(255,255,255,.08);
-    --accent:#e8a33d;
+    --bg:#0d1a2b; --bg2:#122439; --panel:#0f2036; --text:#eef2f6; --muted:#8ea3bb;
+    --line:rgba(255,255,255,.08); --accent:#e8a33d; --good:#4fb286; --bad:#c15b5b;
   }
   *{box-sizing:border-box;}
   html,body{min-height:100%;}
+  html{ background:#122439; }
   body{
     margin:0;
     background:
       radial-gradient(1200px 700px at 15% -10%, rgba(255,255,255,.05), transparent 60%),
       radial-gradient(900px 600px at 110% 10%, rgba(255,255,255,.04), transparent 55%),
       linear-gradient(180deg,var(--bg),var(--bg2));
+    background-attachment:fixed;
     color:var(--text);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    min-height:100vh;
-    display:flex;
-    align-items:flex-start;
-    justify-content:center;
-    padding:24px;
+    min-height:100vh; display:flex; align-items:flex-start; justify-content:center; padding:24px;
   }
-  .app{
-    width:100%;
-    max-width:820px;
-    margin:auto 0;
-  }
+  .app{ width:100%; max-width:860px; margin:auto 0; }
   .card{
     background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,0)), var(--panel);
-    border:1px solid var(--line);
-    border-radius:18px;
-    overflow:hidden;
-    box-shadow:0 30px 80px -30px rgba(0,0,0,.6);
-    position:relative;
+    border:1px solid var(--line); border-radius:18px; overflow:hidden;
+    box-shadow:0 30px 80px -30px rgba(0,0,0,.6); position:relative;
   }
-  .filmstrip{
-    height:10px;
-    display:flex;
-    align-items:center;
-    gap:10px;
-    padding:0 14px;
-    background:var(--accent);
-    transition:background .35s ease;
-  }
-  .filmstrip span{
-    width:6px;height:6px;border-radius:50%;
-    background:rgba(13,26,43,.55);
-  }
+  .filmstrip{ height:10px; display:flex; align-items:center; gap:10px; padding:0 14px; background:var(--accent); transition:background .35s ease; }
+  .filmstrip span{ width:6px;height:6px;border-radius:50%; background:rgba(13,26,43,.55); }
   .content{ padding:36px 40px 32px; }
+  button{ font-family:inherit; }
 
-  /* ---------- START SCREEN ---------- */
-  .eyebrow{
-    text-transform:uppercase;
-    letter-spacing:.18em;
-    font-size:12px;
-    color:var(--accent);
-    font-weight:700;
-    margin-bottom:10px;
-  }
-  h1{
-    font-family:Georgia,'Times New Roman',serif;
-    font-size:32px;
-    line-height:1.15;
-    margin:0 0 10px;
-  }
-  .sub{ color:var(--muted); font-size:14.5px; line-height:1.5; margin-bottom:26px; max-width:520px;}
+  /* ---------- START ---------- */
+  .eyebrow{ text-transform:uppercase; letter-spacing:.18em; font-size:12px; color:var(--accent); font-weight:700; margin-bottom:10px; }
+  h1{ font-family:Georgia,'Times New Roman',serif; font-size:32px; line-height:1.15; margin:0 0 10px; }
+  .sub{ color:var(--muted); font-size:14.5px; line-height:1.5; margin-bottom:18px; max-width:600px;}
+  .statline{ display:flex; gap:18px; flex-wrap:wrap; margin-bottom:24px; }
+  .stat{ background:rgba(255,255,255,.03); border:1px solid var(--line); border-radius:12px; padding:10px 14px; }
+  .stat b{ display:block; font-family:Georgia,serif; font-size:22px; color:var(--text); }
+  .stat span{ font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; }
   .field{ margin-bottom:20px; }
-  .field label{ display:block; font-size:12.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:10px; font-weight:600;}
+  .field > label, .deckhead label{ display:block; font-size:12.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:10px; font-weight:600;}
+  .deck{ border:1px solid var(--line); border-radius:14px; padding:14px 14px 12px; margin-bottom:12px; background:rgba(255,255,255,.015); }
+  .deckhead{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; flex-wrap:wrap;}
+  .deckhead label{ margin:0; color:var(--text); }
   .chiprow{ display:flex; flex-wrap:wrap; gap:8px; }
   .chip{
-    padding:7px 13px; border-radius:999px; border:1px solid var(--line);
+    padding:7px 12px; border-radius:999px; border:1px solid var(--line);
     background:rgba(255,255,255,.03); color:var(--text); font-size:13px; cursor:pointer;
-    user-select:none; transition:all .15s ease;
+    user-select:none; transition:all .15s ease; display:inline-flex; align-items:center; gap:7px;
   }
+  .chip .pct{ font-size:10.5px; opacity:.7; font-variant-numeric:tabular-nums; }
   .chip.on{ background:var(--accent); color:#12233d; border-color:var(--accent); font-weight:700;}
-  .rowbtns{ display:flex; gap:8px; margin-top:8px;}
-  .smallbtn{
-    padding:5px 10px; border-radius:8px; border:1px solid var(--line); background:transparent;
-    color:var(--muted); font-size:12px; cursor:pointer;
-  }
+  .rowbtns{ display:flex; gap:8px; }
+  .smallbtn{ padding:5px 10px; border-radius:8px; border:1px solid var(--line); background:transparent; color:var(--muted); font-size:12px; cursor:pointer; }
   .smallbtn:hover{ color:var(--text); border-color:rgba(255,255,255,.25);}
-  select{
+  .opts4{ display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:16px 22px; margin-bottom:24px; }
+  .opts4 label{ display:block; font-size:12.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:8px; font-weight:600; }
+  .opts4 small{ display:block; color:var(--muted); font-size:11.5px; margin-top:6px; line-height:1.35; }
+  select, input[type=search]{
     background:rgba(255,255,255,.04); border:1px solid var(--line); color:var(--text);
-    padding:10px 12px; border-radius:10px; font-size:14px; width:100%; max-width:260px;
+    padding:10px 12px; border-radius:10px; font-size:14px; width:100%;
   }
+  select option{ background:#0f2036; }
   .primary{
     background:var(--accent); color:#12233d; border:none; font-weight:800;
     padding:14px 26px; border-radius:12px; font-size:15px; cursor:pointer;
-    box-shadow:0 10px 24px -8px rgba(232,163,61,.5);
-    transition:transform .12s ease;
+    box-shadow:0 10px 24px -8px rgba(0,0,0,.5); transition:transform .12s ease;
   }
   .primary:hover{ transform:translateY(-1px); }
   .primary:disabled{ opacity:.4; cursor:not-allowed; transform:none; box-shadow:none;}
-  .ghost{
-    background:transparent; border:1px solid var(--line); color:var(--text);
-    padding:14px 22px; border-radius:12px; font-size:14.5px; cursor:pointer; font-weight:600;
-  }
+  .ghost{ background:transparent; border:1px solid var(--line); color:var(--text); padding:14px 22px; border-radius:12px; font-size:14.5px; cursor:pointer; font-weight:600; }
   .ghost:hover{ border-color:rgba(255,255,255,.3); }
+  .ghost:disabled{ opacity:.4; cursor:not-allowed; }
+  .startrow{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .linkbtn{ background:none; border:none; color:var(--muted); font-size:12px; cursor:pointer; text-decoration:underline; margin-left:auto; }
+  .linkbtn:hover{ color:var(--text); }
+  .warn{ color:#e0a8a8; font-size:12.5px; margin-top:10px; min-height:16px; }
 
-  /* ---------- QUIZ SCREEN ---------- */
-  .qbar{
-    display:flex; align-items:center; justify-content:space-between; margin-bottom:26px;
-  }
-  .catlabel{
-    text-transform:uppercase; letter-spacing:.16em; font-size:12px; font-weight:700; color:var(--accent);
-  }
-  .meta{ display:flex; align-items:center; gap:14px; }
-  .count{ color:var(--muted); font-size:13px; }
+  /* ---------- QUIZ ---------- */
+  .qbar{ display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; gap:10px; }
+  .catlabel{ text-transform:uppercase; letter-spacing:.16em; font-size:12px; font-weight:700; color:var(--accent); }
+  .angle{ display:inline-block; margin-left:10px; font-size:10.5px; letter-spacing:.08em; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:2px 8px; vertical-align:middle; }
+  .meta{ display:flex; align-items:center; gap:8px; }
+  .count{ color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; }
   .timerwrap{ display:flex; align-items:center; gap:8px; }
-  .timernum{
-    font-variant-numeric:tabular-nums; font-weight:800; font-size:14px;
-    width:30px; text-align:right; color:var(--text);
-  }
+  .timernum{ font-variant-numeric:tabular-nums; font-weight:800; font-size:14px; width:22px; text-align:right; }
   .ring{ position:relative; width:28px; height:28px; }
   .ring svg{ transform:rotate(-90deg); }
   .ring circle{ fill:none; stroke-width:3; }
   .ring .track{ stroke:rgba(255,255,255,.12); }
   .ring .prog{ stroke:var(--accent); stroke-linecap:round; transition:stroke-dashoffset 1s linear; }
-  .iconbtn{
-    width:34px;height:34px;border-radius:9px; border:1px solid var(--line); background:rgba(255,255,255,.03);
-    color:var(--text); cursor:pointer; display:flex;align-items:center;justify-content:center; font-size:14px;
-  }
+  .iconbtn{ width:34px;height:34px;border-radius:9px; border:1px solid var(--line); background:rgba(255,255,255,.03); color:var(--text); cursor:pointer; display:flex;align-items:center;justify-content:center; font-size:14px; }
   .iconbtn:hover{ border-color:rgba(255,255,255,.3); }
-
-  .badgewrap{ display:flex; align-items:center; gap:14px; margin-bottom:22px; }
-  .badge{
-    width:40px;height:40px;border-radius:10px; background:var(--accent); color:#12233d;
-    display:flex;align-items:center;justify-content:center; font-weight:900; font-size:17px; font-family:Georgia,serif;
-    flex-shrink:0;
-  }
+  .badgewrap{ display:flex; align-items:center; gap:14px; margin-bottom:20px; }
+  .badge{ width:40px;height:40px;border-radius:10px; background:var(--accent); color:#12233d; display:flex;align-items:center;justify-content:center; font-weight:900; font-size:17px; font-family:Georgia,serif; flex-shrink:0; }
   .fadedq{ color:var(--muted); font-size:14px; line-height:1.4; }
-
-  .qtext{
-    font-family:Georgia,'Times New Roman',serif;
-    font-size:29px; line-height:1.32; min-height:120px; display:flex; align-items:center;
+  .qtext{ font-family:Georgia,'Times New Roman',serif; font-size:28px; line-height:1.32; min-height:110px; display:flex; align-items:center; }
+  .atext{ font-family:Georgia,'Times New Roman',serif; font-weight:700; font-size:34px; line-height:1.25; color:var(--accent); min-height:90px; display:flex; align-items:center; }
+  .note{ margin-top:14px; padding:12px 14px; border-left:3px solid var(--accent); background:rgba(255,255,255,.03); border-radius:0 10px 10px 0; color:#c9d5e3; font-size:14px; line-height:1.5; }
+  .note b{ color:var(--accent); font-size:11px; text-transform:uppercase; letter-spacing:.1em; display:block; margin-bottom:3px; }
+  .mcgrid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:18px; }
+  .opt{
+    text-align:left; padding:14px 16px; border-radius:12px; border:1px solid var(--line);
+    background:rgba(255,255,255,.035); color:var(--text); font-size:15px; line-height:1.35; cursor:pointer;
+    display:flex; gap:10px; align-items:flex-start; transition:border-color .12s ease, background .12s ease;
   }
-  .atext{
-    font-family:Georgia,'Times New Roman',serif;
-    font-weight:700; font-size:38px; line-height:1.25; color:var(--accent); min-height:110px;
-    display:flex; align-items:center;
-  }
-  .footer{ display:flex; align-items:center; justify-content:space-between; margin-top:24px; gap:12px; flex-wrap:wrap;}
+  .opt:hover:not(:disabled){ border-color:var(--accent); }
+  .opt .k{ flex-shrink:0; width:22px; height:22px; border-radius:6px; border:1px solid var(--line); font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; color:var(--muted); }
+  .opt:disabled{ cursor:default; }
+  .opt.right{ border-color:var(--good); background:rgba(79,178,134,.14); }
+  .opt.wrong{ border-color:var(--bad); background:rgba(193,91,91,.14); }
+  .opt.dim{ opacity:.5; }
+  .verdict{ font-weight:800; font-size:15px; margin-top:16px; }
+  .verdict.ok{ color:#7ed3ab; } .verdict.no{ color:#e08a8a; }
+  .footer{ display:flex; align-items:center; justify-content:space-between; margin-top:22px; gap:12px; flex-wrap:wrap;}
   .hint{ color:var(--muted); font-size:12.5px; }
   .gradebtns{ display:flex; gap:10px; }
-  .gradebtn{
-    padding:11px 20px; border-radius:10px; border:1px solid var(--line); background:rgba(255,255,255,.03);
-    color:var(--text); font-weight:700; font-size:14px; cursor:pointer;
-  }
-  .gradebtn.miss:hover{ border-color:#c15b5b; color:#e08a8a; }
-  .gradebtn.got:hover{ border-color:#4fb286; color:#7ed3ab; }
-
-  .pauseOverlay{
-    position:absolute; inset:0; background:rgba(9,17,29,.88); backdrop-filter:blur(2px);
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px;
-    text-align:center;
-  }
+  .gradebtn{ padding:11px 20px; border-radius:10px; border:1px solid var(--line); background:rgba(255,255,255,.03); color:var(--text); font-weight:700; font-size:14px; cursor:pointer; }
+  .gradebtn.miss:hover{ border-color:var(--bad); color:#e08a8a; }
+  .gradebtn.got:hover{ border-color:var(--good); color:#7ed3ab; }
+  .pauseOverlay{ position:absolute; inset:0; background:rgba(9,17,29,.9); backdrop-filter:blur(3px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; text-align:center; z-index:5; }
   .pauseOverlay h2{ font-family:Georgia,serif; font-size:26px; margin:0; }
+  .progressbar{ height:3px; background:rgba(255,255,255,.06); border-radius:3px; margin:-8px 0 22px; overflow:hidden; }
+  .progressbar div{ height:100%; background:var(--accent); transition:width .3s ease; }
 
-  /* ---------- END SCREEN ---------- */
+  /* ---------- END ---------- */
   .scoreBig{ font-family:Georgia,serif; font-size:52px; font-weight:800; color:var(--accent); margin:6px 0 4px;}
-  .breakdown{ margin-top:24px; border-top:1px solid var(--line); padding-top:18px; }
-  .brow{ display:flex; justify-content:space-between; padding:8px 0; font-size:13.5px; border-bottom:1px dashed var(--line); }
-  .brow .cn{ color:var(--text); }
-  .brow .cs{ color:var(--muted); font-variant-numeric:tabular-nums; }
-  .actions{ display:flex; gap:10px; margin-top:26px; flex-wrap:wrap; }
+  .breakdown{ margin-top:22px; border-top:1px solid var(--line); padding-top:14px; }
+  .brow{ display:flex; justify-content:space-between; padding:8px 0; font-size:13.5px; border-bottom:1px dashed var(--line); gap:10px; }
+  .brow .cs{ color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .missedlist{ margin-top:22px; }
+  .missedlist h3{ font-size:12.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:0 0 8px; }
+  .mrow{ padding:9px 0; border-bottom:1px dashed var(--line); font-size:13.5px; line-height:1.4; }
+  .mrow .ma{ color:var(--accent); font-weight:700; }
+  .actions{ display:flex; gap:10px; margin-top:24px; flex-wrap:wrap; }
 
-  @media (max-width:560px){
-    .content{ padding:26px 20px 24px; }
+  /* ---------- STUDY ---------- */
+  .studybar{ display:grid; grid-template-columns:2fr 1fr; gap:10px; margin:14px 0 6px; }
+  .srow{ padding:14px 0; border-bottom:1px solid var(--line); }
+  .srow .sc{ font-size:11px; text-transform:uppercase; letter-spacing:.12em; font-weight:700; display:flex; justify-content:space-between; gap:8px; margin-bottom:6px; }
+  .dots{ letter-spacing:2px; color:var(--muted); font-size:11px; }
+  .sv{ font-size:14px; line-height:1.45; margin:3px 0; }
+  .sv .sa{ color:var(--accent); font-weight:700; }
+  .sn{ color:var(--muted); font-size:13px; font-style:italic; margin-top:4px; }
+  .scount{ color:var(--muted); font-size:12.5px; margin:8px 0; }
+
+  .photo{ margin-top:14px; border-radius:12px; overflow:hidden; border:1px solid var(--line); background:rgba(0,0,0,.2); }
+  .photo img{ display:block; width:100%; max-height:300px; object-fit:cover; }
+  .photo a{ display:block; padding:6px 10px; font-size:11px; color:var(--muted); text-decoration:none; }
+  #toast{ position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(20px); background:#eef2f6; color:#12233d; padding:10px 14px; border-radius:12px; font-size:13.5px; font-weight:600; opacity:0; pointer-events:none; transition:.25s; z-index:20; display:flex; gap:12px; align-items:center; max-width:90vw; }
+  #toast.show{ opacity:1; transform:translateX(-50%) translateY(0); pointer-events:auto; }
+  #toast button{ background:none; border:none; color:#c97b1a; font-weight:800; font-size:13.5px; cursor:pointer; padding:0; }
+  @media (max-width:600px){
+    body{ padding:10px; }
+    .content{ padding:24px 18px 22px; }
     h1{ font-size:26px; }
-    .qtext{ font-size:23px; }
-    .atext{ font-size:30px; }
+    .qtext{ font-size:22px; min-height:90px; }
+    .atext{ font-size:27px; }
+    .mcgrid{ grid-template-columns:1fr; }
+    .studybar{ grid-template-columns:1fr; }
   }
 </style>
 </head>
 <body>
 <div class="app">
   <div class="card">
-    <div class="filmstrip" id="filmstrip">
-      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-    </div>
+    <div class="filmstrip"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
     <div class="content" id="content"></div>
   </div>
 </div>
 
 <script>
-/* ===================== QUESTION BANK ===================== */
-const RAW = [
-["World War I","What assassination is considered the immediate catalyst for World War I?","Archduke Franz Ferdinand (Sarajevo, 1914)"],
-["World War I","Who was the U.S. president when America entered WWI?","Woodrow Wilson"],
-["World War I","What year did the U.S. enter WWI?","1917"],
-["World War I","What German policy was a major reason the U.S. entered WWI?","Unrestricted submarine warfare"],
-["World War I","What intercepted German communication proposed an alliance with Mexico against the United States?","The Zimmermann Telegram"],
-["World War I","What were the two major alliances in WWI?","Allies and Central Powers"],
-["World War I","Name the three principal Central Powers.","Germany, Austria-Hungary, and the Ottoman Empire"],
-["World War I","What was the main battlefield in France and Belgium known as?","The Western Front"],
-["World War I","What type of warfare became synonymous with the Western Front?","Trench warfare"],
-["World War I","What was the territory between opposing trenches called?","No Man's Land"],
-["World War I","Which famous WWI battle became synonymous with extreme attrition and lasted most of 1916?","Battle of Verdun"],
-["World War I","Which WWI battle saw one of the first major uses of tanks?","Battle of the Somme"],
-["World War I","Who commanded the American Expeditionary Forces?","General John J. Pershing"],
-["World War I","Who was the famous German military commander associated with the final years of WWI?","Erich Ludendorff"],
-["World War I","Who was the prominent British commander on the Western Front?","Douglas Haig"],
-["World War I","What revolution caused Russia to withdraw from WWI?","The Russian Revolution"],
-["World War I","What treaty formally ended the war with Germany?","Treaty of Versailles"],
-["World War I","What were Woodrow Wilson's famous postwar peace proposals called?","Fourteen Points"],
-["World War I","What international organization did Wilson advocate creating after WWI?","League of Nations"],
-["World War I","What year did WWI end?","1918"],
+/* =====================================================================
+   QUESTION BANK  —  the only part you need to edit to add content.
 
-["World War II","What event triggered the European war in 1939?","Germany's invasion of Poland"],
-["World War II","Who was Germany's leader during WWII?","Adolf Hitler"],
-["World War II","Who was Britain's famous wartime prime minister?","Winston Churchill"],
-["World War II","Who led the Soviet Union?","Joseph Stalin"],
-["World War II","Who was U.S. president when WWII began?","Franklin D. Roosevelt"],
-["World War II","What event brought the United States directly into WWII?","Japanese attack on Pearl Harbor"],
-["World War II","What date was Pearl Harbor attacked?","December 7, 1941"],
-["World War II","What were the three principal Axis powers?","Germany, Italy, Japan"],
-["World War II","Who was Italy's fascist dictator?","Benito Mussolini"],
-["World War II","What was the Allied invasion of Normandy called?","D-Day / Operation Overlord"],
-["World War II","Who commanded the Allied invasion of Normandy?","Dwight D. Eisenhower"],
-["World War II","What date was D-Day?","June 6, 1944"],
-["World War II","What battle is generally considered the turning point of the Pacific War?","Battle of Midway"],
-["World War II","What battle is generally considered a major turning point on the Eastern Front?","Battle of Stalingrad"],
-["World War II","What was Germany's invasion of the Soviet Union called?","Operation Barbarossa"],
-["World War II","Who was the famous U.S. Army general known for aggressive armored warfare?","George S. Patton"],
-["World War II","Who commanded U.S. forces in the Pacific and famously vowed to return to the Philippines?","Douglas MacArthur"],
-["World War II","Who commanded the U.S. Pacific Fleet?","Chester W. Nimitz"],
-["World War II","Who was the famous Soviet marshal associated with the defeat of Nazi Germany?","Georgy Zhukov"],
-["World War II","What was the Holocaust?","The systematic persecution and murder of six million Jews by Nazi Germany and its collaborators, alongside millions of other victims"],
-["World War II","What Nazi concentration/extermination camp became the most infamous symbol of the Holocaust?","Auschwitz-Birkenau"],
-["World War II","Which two Japanese cities were hit by atomic bombs?","Hiroshima and Nagasaki"],
-["World War II","What were the two atomic bombs called?","Little Boy and Fat Man"],
-["World War II","Who was U.S. president when the atomic bombs were dropped?","Harry Truman"],
-["World War II","Who was president when WWII ended?","Harry Truman"],
+   Layout:   BANK["Deck name"]["Category name"] = [ fact, fact, ... ]
 
-["US Presidents","Who was president during the Civil War?","Abraham Lincoln (1861–1865)"],
-["US Presidents","Who was president during WWI?","Woodrow Wilson (1913–1921)"],
-["US Presidents","Who was president when the Great Depression began?","Herbert Hoover (1929–1933)"],
-["US Presidents","Who was president during most of the Great Depression and WWII?","Franklin D. Roosevelt (1933–1945)"],
-["US Presidents","Who became president after FDR died?","Harry Truman (1945–1953)"],
-["US Presidents","Which WWII general became president in 1953?","Dwight D. Eisenhower"],
-["US Presidents","Who was president during the Cuban Missile Crisis?","John F. Kennedy"],
-["US Presidents","Who became president after JFK's assassination and championed the Great Society?","Lyndon B. Johnson"],
-["US Presidents","Who was president during Watergate and resigned?","Richard Nixon"],
-["US Presidents","Who became president when Nixon resigned?","Gerald Ford"],
-["US Presidents","Who was president during most of the 1980s?","Ronald Reagan"],
-["US Presidents","Who was president when the Berlin Wall fell?","George H.W. Bush"],
-["US Presidents","Who was president during the 1990s?","Bill Clinton"],
-["US Presidents","Who was president during 9/11?","George W. Bush"],
-["US Presidents","Who was the first Black U.S. president?","Barack Obama"],
+   Each fact is ONE array of strings:
+     ["Question 1", "Answer 1",  "Question 2", "Answer 2",  ...,  "Optional note"]
+     - Q/A pairs = different ways of asking about the same fact.
+       The quiz rotates through them so you don't see the same wording twice in a row.
+     - If the array has an ODD number of strings, the last one is a
+       "Did you know" note shown after the answer.
+   Adding a category = add a new key. Adding a deck = add a new top-level key.
+   Progress is keyed to the first question's text, so editing that line resets that fact's progress.
+   Avoid straight double quotes inside text — use “curly quotes” or 'single'.
+   ===================================================================== */
+const BANK = {
 
-["Historical Documents & Court Cases","What 1215 document limited the English monarch's power and became a foundational symbol of rule of law?","Magna Carta"],
-["Historical Documents & Court Cases","What treaty ended the American Revolutionary War and recognized American independence?","Treaty of Paris (1783)"],
-["Historical Documents & Court Cases","What document preceded the U.S. Constitution and created a weak central government?","Articles of Confederation"],
-["Historical Documents & Court Cases","What Supreme Court case established judicial review?","Marbury v. Madison"],
-["Historical Documents & Court Cases","What Supreme Court case ruled that racial segregation in public schools was unconstitutional?","Brown v. Board of Education"],
-["Historical Documents & Court Cases","What earlier Supreme Court case established the \"separate but equal\" doctrine that Brown overturned?","Plessy v. Ferguson"],
-["Historical Documents & Court Cases","What Supreme Court case upheld internment of Japanese Americans during WWII?","Korematsu v. United States"],
-["Historical Documents & Court Cases","What Supreme Court case established that police must inform suspects of their rights?","Miranda v. Arizona"],
-["Historical Documents & Court Cases","What Supreme Court case established the constitutional right to an abortion?","Roe v. Wade"],
-["Historical Documents & Court Cases","What document formally ended the Civil War?","There wasn't a single formal treaty — Lee's surrender at Appomattox in 1865 is treated as the decisive conclusion"],
-["Historical Documents & Court Cases","What document declared enslaved people in Confederate-held territory free?","Emancipation Proclamation"],
-["Historical Documents & Court Cases","What famous 1963 speech was delivered by Martin Luther King Jr.?","\"I Have a Dream\""],
+/* ======================= DECK 1 ======================= */
+"History & Earth Science": {
 
-["Landmarks","In which country is Petra located?","Jordan"],
-["Landmarks","In which city is Christ the Redeemer located?","Rio de Janeiro, Brazil"],
-["Landmarks","In which city is the Burj Khalifa, the world's tallest building, located?","Dubai, UAE"],
-["Landmarks","In which country is Machu Picchu located?","Peru"],
-["Landmarks","In which country is the Taj Mahal located?","India"],
-["Landmarks","In which country is Angkor Wat located?","Cambodia"],
-["Landmarks","In which city is the Hagia Sophia located?","Istanbul, Turkey"],
-["Landmarks","In which city is the Parthenon located?","Athens, Greece"],
-["Landmarks","Where are the Moai statues located?","Easter Island, Chile"],
-["Landmarks","In which country is Stonehenge located?","England"],
-["Landmarks","In which city is the Golden Gate Bridge located?","San Francisco"],
-["Landmarks","In which U.S. state is Mount Rushmore located?","South Dakota"],
+"World War I": [
+  ["What assassination is considered the immediate catalyst for World War I?","Archduke Franz Ferdinand (Sarajevo, 1914)","In which city was Archduke Franz Ferdinand assassinated in June 1914?","Sarajevo, Bosnia","His assassin, Gavrilo Princip, was a Bosnian Serb nationalist."],
+  ["Who was the U.S. president when America entered WWI?", "Woodrow Wilson", "Which president asked Congress for war in 1917, saying the world 'must be made safe for democracy'?", "Woodrow Wilson", "Wilson had won reelection in 1916 on the slogan 'He kept us out of war.'"],
+  ["What year did the U.S. enter WWI?","1917","Which country's entry in April 1917 tipped WWI decisively toward the Allies?","The United States"],
+  ["What German policy was a major reason the U.S. entered WWI?", "Unrestricted submarine warfare", "What British ocean liner, sunk by a German U-boat in 1915, killed 128 Americans?", "RMS Lusitania", "Germany gambled it could starve Britain out before American troops arrived in force. It lost that bet."],
+  ["What intercepted German message proposed an alliance with Mexico against the U.S.?","The Zimmermann Telegram","What did Germany promise Mexico in the Zimmermann Telegram?","Recovery of Texas, New Mexico and Arizona","British codebreakers decoded it and passed it to the U.S. in early 1917."],
+  ["What were the two major alliances in WWI?","Allies and Central Powers","Before the war, what alliance linked France, Russia and Britain?","The Triple Entente","Italy was in the rival Triple Alliance with Germany and Austria-Hungary, but switched to the Allies in 1915."],
+  ["Name the principal Central Powers.","Germany, Austria-Hungary, the Ottoman Empire (and Bulgaria)","Which Middle Eastern empire fought on Germany's side in WWI?","The Ottoman Empire"],
+  ["What was the main battlefield in France and Belgium known as?","The Western Front","What was the WWI front between the Central Powers and Russia called?","The Eastern Front"],
+  ["What type of warfare became synonymous with the Western Front?", "Trench warfare", "What was the ground between opposing trenches called?", "No Man's Land", "Machine guns and artillery made attacking across open ground so deadly that the front barely moved for about three years."],
+  ["Which 1916 battle became a symbol of attrition, lasting about 10 months?","Battle of Verdun","Which French general became a national hero for organizing the defense of Verdun?","Philippe Pétain","Pétain later led Vichy France's collaboration with Nazi Germany in WWII."],
+  ["Which WWI battle saw the first use of tanks in combat?","Battle of the Somme","What was Britain's toll on the first day of the Somme (July 1, 1916)?","About 57,000 casualties (≈19,000 killed)","Still the bloodiest day in British military history."],
+  ["Who commanded the American Expeditionary Forces?","General John J. Pershing","What was the U.S. army sent to Europe in WWI called?","The American Expeditionary Forces (AEF)"],
+  ["Who was the German general behind the final 1918 Spring Offensive?","Erich Ludendorff","Which two German generals effectively ran Germany's war effort from 1916?","Hindenburg and Ludendorff"],
+  ["Who was the prominent British commander on the Western Front?","Douglas Haig","Which British commander led at the Somme and Passchendaele?","Douglas Haig"],
+  ["What caused Russia to withdraw from WWI?", "The Russian Revolution (1917)", "Which 1918 treaty took Russia out of WWI?", "Treaty of Brest-Litovsk", "The war's huge losses helped topple the Tsar, and Lenin's Bolsheviks took power promising 'peace, land and bread.'"],
+  ["What treaty formally ended the war with Germany?","Treaty of Versailles (1919)","Which clause of the Treaty of Versailles blamed Germany for the war?","The War Guilt Clause (Article 231)","Harsh reparations fed German resentment that Hitler later exploited."],
+  ["What were Woodrow Wilson's postwar peace proposals called?","The Fourteen Points","Which president proposed the Fourteen Points?","Woodrow Wilson"],
+  ["What international organization did Wilson advocate after WWI?", "League of Nations", "Which major country never joined the League of Nations after its Senate rejected the treaty?", "The United States", "It failed to stop WWII and was replaced by the United Nations in 1945."],
+  ["What year did WWI end?","1918","On what date did the WWI armistice take effect?","November 11, 1918 (at 11 a.m.)","Now commemorated as Veterans Day in the U.S."],
+  ["What was the failed 1915–16 Allied campaign to seize the Dardanelles from the Ottomans?","The Gallipoli campaign","Which future British prime minister championed the Gallipoli campaign?","Winston Churchill","Gallipoli is a founding story of Australian and New Zealand identity (ANZAC Day)."],
+  ["What German plan aimed to defeat France quickly by sweeping through Belgium?", "The Schlieffen Plan", "What new weapon did Germany first use on a large scale at Ypres in 1915?", "Poison gas (chlorine)", "Invading neutral Belgium is what brought Britain into the war."],
+  ["Which German flying ace was nicknamed the 'Red Baron'?", "Manfred von Richthofen", "He had 80 confirmed kills, the most of any pilot in WWI, and flew a bright red plane."]
+],
 
-["Lakes","What are the five Great Lakes?","Superior, Michigan, Huron, Erie, Ontario"],
-["Lakes","What mnemonic gives you the Great Lakes?","HOMES"],
-["Lakes","Which Great Lake is the largest by surface area?","Lake Superior"],
-["Lakes","Which Great Lake is entirely within the United States?","Lake Michigan"],
-["Lakes","Which Great Lake borders Toronto?","Lake Ontario"],
-["Lakes","Which Great Lake borders Chicago?","Lake Michigan"],
-["Lakes","What is the world's largest lake by surface area?","Caspian Sea"],
-["Lakes","What is the world's deepest lake?","Lake Baikal"],
-["Lakes","What is Africa's largest lake by surface area?","Lake Victoria"],
-["Lakes","What is the world's second-deepest lake?","Lake Tanganyika"],
+"World War II": [
+  ["What event triggered the European war in 1939?", "Germany's invasion of Poland (Sept 1, 1939)", "Which two countries declared war on Germany two days after it invaded Poland?", "Britain and France", "Germany's 'blitzkrieg' (lightning war) overran Poland in about five weeks."],
+  ["Who was Germany's leader during WWII?", "Adolf Hitler", "What title did Hitler use as Germany's leader?", "Führer", "He came to power legally in 1933, then turned Germany into a one-party dictatorship within months."],
+  ["Who was Britain's wartime prime minister from 1940?", "Winston Churchill", "Which British PM is linked to 'appeasement' and the 1938 Munich Agreement?", "Neville Chamberlain", "He won the 1953 Nobel Prize in Literature, not Peace."],
+  ["Who led the Soviet Union during WWII?","Joseph Stalin","What 1939 pact secretly divided Eastern Europe between Hitler and Stalin?","The Molotov–Ribbentrop Pact"],
+  ["Who was U.S. president when WWII began?","Franklin D. Roosevelt","What 1941 program let the U.S. supply Britain with weapons before entering the war?","Lend-Lease"],
+  ["What event brought the United States directly into WWII?","Japanese attack on Pearl Harbor","On what date was Pearl Harbor attacked?","December 7, 1941","FDR called it 'a date which will live in infamy.'"],
+  ["What were the three principal Axis powers?", "Germany, Italy, Japan", "Who was Italy's fascist dictator?", "Benito Mussolini", "The 'Allies' were led by the U.S., Britain, the Soviet Union and China."],
+  ["Who was Japan's wartime prime minister, later executed as a war criminal?","Hideki Tojo","Which Japanese admiral planned the attack on Pearl Harbor?","Isoroku Yamamoto"],
+  ["What was the Allied invasion of Normandy called?","D-Day / Operation Overlord","What date was D-Day?","June 6, 1944","Who was supreme commander of the D-Day invasion?","Dwight D. Eisenhower"],
+  ["What battle is considered the turning point of the Pacific War?", "Battle of Midway (June 1942)", "How many Japanese aircraft carriers were sunk at Midway?", "Four", "U.S. codebreakers had cracked Japan's naval code and knew the attack was coming."],
+  ["What battle is considered the major turning point on the Eastern Front?", "Battle of Stalingrad", "Which German army was encircled and forced to surrender at Stalingrad?", "The German 6th Army", "One of the deadliest battles in history, with roughly 2 million total casualties."],
+  ["What was Germany's invasion of the Soviet Union called?", "Operation Barbarossa", "In what year did Germany invade the Soviet Union?", "1941", "The largest invasion in history, it broke the Nazi–Soviet pact and opened the war's deadliest front."],
+  ["Which U.S. general was known for aggressive armored warfare?","George S. Patton","Which U.S. army did Patton lead across France in 1944?","The Third Army"],
+  ["Who commanded U.S. Army forces in the Pacific and vowed 'I shall return'?","Douglas MacArthur","To which country did MacArthur vow to return after leaving in 1942?","The Philippines","He waded ashore at Leyte in October 1944."],
+  ["Who commanded the U.S. Pacific Fleet?","Chester W. Nimitz","Which admiral signed for the U.S. at Japan's surrender aboard the USS Missouri?","Chester W. Nimitz"],
+  ["Which Soviet marshal led the capture of Berlin?","Georgy Zhukov","Which British field marshal beat Rommel at El Alamein?","Bernard Montgomery"],
+  ["Which German general was nicknamed the 'Desert Fox'?","Erwin Rommel"],
+  ["What was the Holocaust?", "The Nazi genocide of six million Jews, alongside millions of other victims", "Which Nazi camp became the most infamous symbol of the Holocaust?", "Auschwitz-Birkenau", "The word comes from Greek for 'burnt whole'; in Hebrew it is called the Shoah."],
+  ["Which two Japanese cities were hit by atomic bombs?", "Hiroshima and Nagasaki", "What were the two atomic bombs called?", "Little Boy (Hiroshima) and Fat Man (Nagasaki)", "What was the secret U.S. program that built the atomic bomb?", "The Manhattan Project", "They remain the only nuclear weapons ever used in war."],
+  ["Who was U.S. president when the atomic bombs were dropped?","Harry Truman","Who became president when FDR died in April 1945?","Harry Truman"],
+  ["What year did WWII end?","1945","What do V-E Day and V-J Day mark?","Victory in Europe (May 8, 1945) and Victory over Japan (Aug 15, 1945)","Japan formally signed the surrender on September 2, 1945."],
+  ["What was the 1940 evacuation of about 338,000 Allied troops from France called?", "Dunkirk (Operation Dynamo)", "What was the 1940 air campaign over Britain called?", "The Battle of Britain", "Hundreds of civilian 'little ships,' from fishing boats to yachts, helped carry soldiers across the Channel."],
+  ["What was Germany's last major offensive on the Western Front (Dec 1944)?","The Battle of the Bulge","What 1945 conference of Churchill, FDR and Stalin planned postwar Europe?","Yalta Conference"],
+  ["What were the postwar trials of Nazi leaders called?", "The Nuremberg Trials", "They established that 'following orders' is no defense for war crimes."],
+  ["What 1942 forced march sent about 75,000 American and Filipino POWs across a Philippine peninsula?", "The Bataan Death March", "Which Pacific island battle produced the famous flag-raising photo?", "Iwo Jima", "Thousands died on the march from abuse, heat and starvation."]
+],
 
-["Parts of Earth","What are Earth's four major layers?","Crust, mantle, outer core, inner core"],
-["Parts of Earth","Which layer of the Earth is liquid?","Outer core"],
-["Parts of Earth","Which layer of the Earth is solid despite its extreme temperature?","Inner core"],
-["Parts of Earth","What two metals primarily make up Earth's core?","Iron and nickel"],
-["Parts of Earth","What boundary separates the crust from the mantle?","Mohorovičić discontinuity (the Moho)"],
-["Parts of Earth","What are Earth's rigid outer plates called collectively?","Lithosphere"],
-["Parts of Earth","What are the three major types of plate boundaries?","Divergent, convergent, transform"],
-["Parts of Earth","What is the deepest point on Earth?","Challenger Deep, in the Mariana Trench"],
-["Parts of Earth","What is the largest ocean?","Pacific Ocean"],
-["Parts of Earth","What is the longest mountain range on Earth?","The mid-ocean ridge system"],
+"US Presidents": [
+  ["Who was the first U.S. president?", "George Washington", "He is the only president elected unanimously by the Electoral College, and he did it twice."],
+  ["Which president made the Louisiana Purchase (1803)?", "Thomas Jefferson", "Who was the main author of the Declaration of Independence?", "Thomas Jefferson", "Bought from France for $15 million, it roughly doubled the size of the United States."],
+  ["Who was president during the Civil War?", "Abraham Lincoln (1861–1865)", "Which president was assassinated by John Wilkes Booth?", "Abraham Lincoln", "His Gettysburg Address (1863) is only about 270 words long."],
+  ["Who was the first president to serve two non-consecutive terms?","Grover Cleveland (22nd and 24th)","Who is the second president to serve non-consecutive terms?","Donald Trump (45th and 47th)"],
+  ["Which president was known for trust-busting and the 'Square Deal'?","Theodore Roosevelt","Who was the youngest person ever to become president?","Theodore Roosevelt (age 42)","JFK, at 43, was the youngest ever elected."],
+  ["Who was president during WWI?","Woodrow Wilson (1913–1921)","Which president won the 1919 Nobel Peace Prize for founding the League of Nations?","Woodrow Wilson"],
+  ["Who was president when the Great Depression began?", "Herbert Hoover (1929–1933)", "What were Depression-era shantytowns named after the president?", "Hoovervilles", "The Depression began with the stock market crash of October 1929."],
+  ["Who was president during most of the Great Depression and WWII?","Franklin D. Roosevelt (1933–1945)","What was FDR's package of Depression-era programs called?","The New Deal","FDR is the only president elected four times; the 22nd Amendment (1951) now limits presidents to two terms."],
+  ["Who became president after FDR died?", "Harry Truman (1945–1953)", "What Truman policy pledged U.S. support against communist expansion?", "The Truman Doctrine", "He had been vice president for only 82 days and hadn't been told about the atomic bomb project."],
+  ["Which WWII general became president in 1953?", "Dwight D. Eisenhower", "Which president launched the Interstate Highway System in 1956?", "Dwight D. Eisenhower", "He warned Americans about the 'military-industrial complex' in his 1961 farewell speech."],
+  ["Who was president during the Cuban Missile Crisis?", "John F. Kennedy", "In what year was the Cuban Missile Crisis?", "1962", "The 13-day standoff with the Soviet Union is considered the closest the world came to nuclear war."],
+  ["Who became president after JFK's assassination and championed the Great Society?", "Lyndon B. Johnson", "Which president signed the Civil Rights Act of 1964?", "Lyndon B. Johnson", "The Great Society created Medicare and Medicaid in 1965."],
+  ["Who was president during Watergate and resigned?","Richard Nixon","In what year did Nixon resign?","1974","Nixon also opened U.S. relations with China in 1972."],
+  ["Who became president when Nixon resigned?","Gerald Ford","Who is the only president never elected as either president or vice president?","Gerald Ford"],
+  ["Which president brokered the 1978 Camp David Accords between Egypt and Israel?", "Jimmy Carter", "Carter won the Nobel Peace Prize in 2002 and became the longest-lived president, dying at 100."],
+  ["Who was president during most of the 1980s?", "Ronald Reagan", "Which president told Gorbachev to 'tear down this wall'?", "Ronald Reagan", "A former Hollywood actor, he was the oldest president elected at the time."],
+  ["Who was president when the Berlin Wall fell?", "George H.W. Bush", "Which president led the 1991 Gulf War coalition?", "George H.W. Bush", "The wall fell in November 1989; Germany reunified less than a year later."],
+  ["Who was president for most of the 1990s?","Bill Clinton (1993–2001)","Which president signed NAFTA into law?","Bill Clinton"],
+  ["Who was president during 9/11?", "George W. Bush", "Which president launched the 2003 invasion of Iraq?", "George W. Bush", "The attacks led to the war in Afghanistan, America's longest war (2001–2021)."],
+  ["Who was the first Black U.S. president?", "Barack Obama", "Which president signed the Affordable Care Act (2010)?", "Barack Obama", "He won the Nobel Peace Prize in 2009, less than a year into his first term."],
+  ["Who was the 46th U.S. president?", "Joe Biden (2021–2025)", "He was the oldest person ever inaugurated as president at the time, at 78."]
+],
 
-["Renewable Energy","What are the five major renewable energy sources?","Solar, wind, hydroelectric, geothermal, biomass"],
-["Renewable Energy","What does PV stand for?","Photovoltaic"],
-["Renewable Energy","What does a photovoltaic cell convert?","Sunlight into electricity"],
-["Renewable Energy","What is the major problem with solar and wind power?","Intermittency"],
-["Renewable Energy","What renewable energy source uses Earth's internal heat?","Geothermal"],
-["Renewable Energy","What renewable energy source uses moving water?","Hydroelectric"],
-["Renewable Energy","What renewable energy source uses organic material?","Biomass"],
-["Renewable Energy","What is offshore wind?","Wind turbines located in bodies of water"],
-["Renewable Energy","Is nuclear energy renewable?","No, although it is a low-carbon energy source"],
-["Renewable Energy","What greenhouse gas is most associated with fossil-fuel combustion?","Carbon dioxide (CO₂)"],
+"Historical Documents & Court Cases": [
+  ["What 1215 document limited the English monarch's power and became a symbol of rule of law?", "Magna Carta", "Which English king was forced to seal the Magna Carta?", "King John", "Its ideas, like no punishment without lawful judgment, influenced the U.S. Constitution."],
+  ["What document was adopted on July 4, 1776?", "The Declaration of Independence", "Most delegates actually signed it on August 2, 1776."],
+  ["What treaty ended the American Revolutionary War?","Treaty of Paris (1783)","In what year did the Treaty of Paris recognize American independence?","1783"],
+  ["What document preceded the U.S. Constitution and created a weak central government?", "Articles of Confederation", "What 1786–87 uprising exposed the weakness of the Articles?", "Shays' Rebellion", "Under it, Congress couldn't collect taxes, so it could barely pay its own soldiers."],
+  ["What are the first ten amendments to the Constitution called?", "The Bill of Rights", "Which amendment protects freedom of speech, religion, press, assembly and petition?", "The First Amendment", "They were ratified in 1791, mostly written by James Madison."],
+  ["What essays were written to promote ratification of the Constitution?", "The Federalist Papers", "Who wrote the Federalist Papers?", "Alexander Hamilton, James Madison and John Jay", "There are 85 essays, published under the shared pen name 'Publius.'"],
+  ["What 1823 policy warned Europe against new colonization in the Americas?", "The Monroe Doctrine", "It became a cornerstone of U.S. foreign policy and was cited during the Cuban Missile Crisis."],
+  ["What Supreme Court case established judicial review?", "Marbury v. Madison (1803)", "Which Chief Justice wrote the Marbury v. Madison opinion?", "John Marshall", "Judicial review is the courts' power to strike down laws that violate the Constitution."],
+  ["Which 1857 case ruled that enslaved people were not citizens?", "Dred Scott v. Sandford", "Which case is widely considered the worst Supreme Court decision ever?", "Dred Scott v. Sandford", "The ruling inflamed tensions that helped lead to the Civil War four years later."],
+  ["What document declared enslaved people in Confederate-held territory free?", "Emancipation Proclamation (1863)", "Which amendment abolished slavery nationwide?", "The 13th Amendment (1865)", "It didn't free enslaved people in border states loyal to the Union; the 13th Amendment did that."],
+  ["What document formally ended the Civil War?","No single treaty — Lee's surrender at Appomattox (1865) is treated as the end","Where did Lee surrender to Grant in April 1865?","Appomattox Court House, Virginia"],
+  ["What case established the 'separate but equal' doctrine?","Plessy v. Ferguson (1896)","Which case did Brown v. Board of Education overturn?","Plessy v. Ferguson"],
+  ["What case upheld the internment of Japanese Americans during WWII?","Korematsu v. United States (1944)"],
+  ["What case ruled segregation in public schools unconstitutional?","Brown v. Board of Education (1954)","Which lawyer argued Brown and later became the first Black Supreme Court justice?","Thurgood Marshall"],
+  ["What case guaranteed a lawyer to criminal defendants who can't afford one?", "Gideon v. Wainwright (1963)", "Clarence Gideon wrote his appeal by hand from a Florida prison cell."],
+  ["What case requires police to inform suspects of their rights?", "Miranda v. Arizona (1966)", "What are the warnings police read to suspects called?", "Miranda rights", "The warning begins 'You have the right to remain silent.'"],
+  ["What 1973 case recognized a constitutional right to abortion?","Roe v. Wade","Which 2022 case overturned Roe v. Wade?","Dobbs v. Jackson Women's Health Organization"],
+  ["What 2015 case legalized same-sex marriage nationwide?","Obergefell v. Hodges"],
+  ["What famous 1963 speech did Martin Luther King Jr. deliver?", "“I Have a Dream”", "At which 1963 event was the “I Have a Dream” speech delivered?", "The March on Washington", "He delivered it at the Lincoln Memorial to about 250,000 people; he won the Nobel Peace Prize the next year."]
+],
 
-["Generals","This French nobleman volunteered as a major general in the American Continental Army during the Revolutionary War, fighting alongside Washington. Who was he?","Marquis de Lafayette (1757–1834), France"],
-["Generals","Who commanded the Continental Army from 1775–1783 and became the first U.S. President?","George Washington (1732–1799), United States"],
-["Generals","Which American general won the Battle of New Orleans in 1815 and later became the 7th U.S. President?","Andrew Jackson (1767–1845), United States"],
-["Generals","Which Union general commanded all Union armies from 1864–1865 and later became president?","Ulysses S. Grant (1822–1885), United States"],
-["Generals","Which general commanded the Confederate Army of Northern Virginia (1861–1865) and surrendered at Appomattox Court House?","Robert E. Lee (1807–1870), United States (Confederacy)"],
-["Generals","Which American five-star general commanded Allied forces in the Pacific during WWII and UN forces in Korea (career c. 1917–1951)?","Douglas MacArthur (1880–1964), United States"],
-["Generals","Which Korean admiral is famed for his undefeated naval record against Japan during the Imjin War (1592–1598)?","Yi Sun-sin (1545–1598), Korea (Joseon Dynasty)"],
-["Generals","Which Byzantine general reconquered North Africa and Italy for Emperor Justinian I (c. 530–554)?","Belisarius (c. 505–565), Byzantine Empire"],
-["Generals","Who founded the Mongol Empire (r. 1206–1227), the largest contiguous land empire in history?","Genghis Khan (1162–1227), Mongolia"],
-["Generals","Which Macedonian king conquered the Persian Empire and built a vast empire by age 30 (r. 336–323 BC)?","Alexander the Great (356–323 BC), Macedon (Greece)"],
-["Generals","Which French general rose to Emperor (r. 1804–1815) and dominated European politics until his defeat at Waterloo?","Napoleon Bonaparte (1769–1821), France"],
-["Generals","Which Roman general's conquest of Gaul (58–50 BC) and crossing of the Rubicon triggered a civil war?","Julius Caesar (100–44 BC), Rome"],
-["Generals","Which Persian ruler founded the Achaemenid Empire (r. 559–530 BC) and freed the Jewish captives in Babylon?","Cyrus the Great (576–530 BC), Persia"],
-["Generals","Known as the \"Sword of Allah,\" which Arab commander (active 629–638 AD) never lost a battle in the early Muslim conquests?","Khalid ibn al-Walid (592–642 AD), Arabia"],
-["Generals","Which Ptolemaic queen of Egypt (r. 51–30 BC) allied with Caesar and Antony, commanding forces at the Battle of Actium?","Cleopatra (69–30 BC), Egypt (Ptolemaic Kingdom)"],
+"Landmarks": [
+  ["In which country is Petra located?", "Jordan", "Which ancient city carved into rose-red cliffs is Jordan's most famous site?", "Petra", "It was carved by the Nabataeans over 2,000 years ago and is one of the New Seven Wonders of the World."],
+  ["In which city is Christ the Redeemer located?", "Rio de Janeiro, Brazil", "What giant Art Deco statue overlooks Rio de Janeiro?", "Christ the Redeemer", "It stands about 30 m (98 ft) tall on top of Corcovado mountain."],
+  ["In which city is the Burj Khalifa located?", "Dubai, UAE", "What is the world's tallest building?", "Burj Khalifa (828 m)", "At 828 m it's more than twice the height of the Empire State Building."],
+  ["In which country is Machu Picchu located?", "Peru", "Which civilization built Machu Picchu?", "The Inca", "Built in the 1400s, it was largely unknown to the outside world until 1911."],
+  ["In which country is the Taj Mahal located?", "India", "Which Mughal emperor built the Taj Mahal as a tomb for his wife?", "Shah Jahan", "It sits in the city of Agra and took about 20 years to build."],
+  ["In which country is Angkor Wat located?","Cambodia","What is the largest religious monument in the world?","Angkor Wat"],
+  ["In which city is the Hagia Sophia located?","Istanbul, Turkey","Which Istanbul landmark has been a cathedral, a mosque, a museum, and a mosque again?","Hagia Sophia"],
+  ["In which city is the Parthenon located?", "Athens, Greece", "To which goddess was the Parthenon dedicated?", "Athena", "It sits on the Acropolis and was built in the 400s BC during Athens' golden age."],
+  ["Where are the Moai statues located?","Easter Island (Rapa Nui), Chile","What are Easter Island's giant stone figures called?","Moai"],
+  ["In which country is Stonehenge located?", "England", "What prehistoric stone circle stands on Salisbury Plain?", "Stonehenge", "Its oldest parts are about 5,000 years old, older than the Great Pyramid."],
+  ["In which city is the Golden Gate Bridge located?", "San Francisco", "Its famous color is officially called 'International Orange.'"],
+  ["In which U.S. state is Mount Rushmore located?","South Dakota","Which four presidents are carved on Mount Rushmore?","Washington, Jefferson, Theodore Roosevelt, Lincoln"],
+  ["In which country are the Pyramids of Giza?","Egypt","For which pharaoh was the Great Pyramid of Giza built?","Khufu (Cheops)","The Great Pyramid was the tallest human-made structure for about 3,800 years."],
+  ["In which city is the Colosseum?", "Rome, Italy", "In which country is the Great Wall?", "China", "It could hold about 50,000 spectators for gladiator fights."],
+  ["In which country is Chichén Itzá?","Mexico","Which civilization built Chichén Itzá?","The Maya"],
+  ["In which city is the Sagrada Família?","Barcelona, Spain","Which architect designed the Sagrada Família?","Antoni Gaudí","Construction began in 1882 and is still being finished."],
+  ["Which country gave the Statue of Liberty to the United States?", "France", "In what year was the Eiffel Tower completed?", "1889", "Gustave Eiffel, of the Eiffel Tower, designed its internal iron frame."],
+  ["In which Spanish city is the Alhambra palace?", "Granada", "It was built by the Moors, the Muslim rulers of southern Spain, mostly in the 1300s."]
+],
 
-["Civilizations","Which ancient civilization is known for philosophy, democracy, theater, and the Olympic Games?","Greeks"],
-["Civilizations","Which Mesoamerican civilization is known for advanced agriculture and human sacrifice rituals?","The Aztecs"],
-["Civilizations","Which civilization is known for roads, aqueducts, law, and a vast empire?","Romans"],
-["Civilizations","Which civilization is known for an advanced calendar, astronomy, and pyramid temples?","Maya"],
-["Civilizations","Which civilization built the pyramids and used hieroglyphic writing?","Egyptians"],
-["Civilizations","Which civilization, in modern Iraq, is considered one of the first — known for cuneiform writing?","Sumerians"],
-["Civilizations","Which civilization gave us paper, gunpowder, silk, and the compass?","Ancient China"],
+"Lakes": [
+  ["What are the five Great Lakes?", "Superior, Michigan, Huron, Erie, Ontario", "What mnemonic helps you remember the Great Lakes?", "HOMES", "Together they hold about 20% of the world's fresh surface water."],
+  ["Which Great Lake is the largest by surface area?","Lake Superior","What is the largest freshwater lake in the world by surface area?","Lake Superior"],
+  ["Which Great Lake is entirely within the United States?", "Lake Michigan", "Which Great Lake borders Chicago?", "Lake Michigan", "The other four are shared with Canada."],
+  ["Which Great Lake borders Toronto?","Lake Ontario","Which Great Lake is the smallest by surface area?","Lake Ontario"],
+  ["Which Great Lake is the shallowest?", "Lake Erie", "Being shallow, it's the warmest Great Lake and the first to freeze in winter."],
+  ["What is the world's largest lake by surface area?", "Caspian Sea", "Why is the Caspian Sea classified as a lake?", "It's landlocked — despite being salty and huge", "It's bordered by five countries, including Russia and Iran."],
+  ["What is the world's deepest lake?","Lake Baikal","In which country is Lake Baikal?","Russia (Siberia)","Baikal holds roughly a fifth of the world's unfrozen surface fresh water."],
+  ["What is the world's second-deepest lake?","Lake Tanganyika"],
+  ["What is Africa's largest lake by surface area?", "Lake Victoria", "Which river flows out of Lake Victoria?", "The White Nile", "It's shared by Uganda, Kenya and Tanzania."],
+  ["What lake on the Peru–Bolivia border is the highest navigable lake?", "Lake Titicaca", "It sits about 3,800 m (12,500 ft) above sea level."],
+  ["What Utah lake is the largest saltwater lake in the Western Hemisphere?","Great Salt Lake","Which alpine lake on the California–Nevada border is famous for its clarity?","Lake Tahoe"]
+],
 
-["Religious Texts","Which religious text is central to Christianity?","The Bible"],
-["Religious Texts","Which religious text is central to Islam?","The Quran"],
-["Religious Texts","Which religious text is central to Judaism?","The Torah"],
-["Religious Texts","Which religious text is central to Buddhism?","The Tripitaka"],
-["Religious Texts","Which religious texts are central to Hinduism?","The Vedas"],
+"Parts of Earth": [
+  ["What are Earth's four major layers?", "Crust, mantle, outer core, inner core", "Which is the thickest layer of the Earth?", "The mantle", "The crust is thinner, relative to Earth, than an apple's skin is to the apple."],
+  ["Which layer of the Earth is liquid?","Outer core","What does the liquid outer core generate?","Earth's magnetic field"],
+  ["Which layer of the Earth is solid despite its extreme temperature?","Inner core","Why is the inner core solid?","Immense pressure"],
+  ["What two metals primarily make up Earth's core?", "Iron and nickel", "The inner core is about as hot as the surface of the Sun."],
+  ["What boundary separates the crust from the mantle?","Mohorovičić discontinuity (the Moho)"],
+  ["What are Earth's rigid outer plates called collectively?","Lithosphere","What softer, partly molten layer do tectonic plates move on?","Asthenosphere"],
+  ["What are the three major types of plate boundaries?", "Divergent, convergent, transform", "What type of plate boundary is the San Andreas Fault?", "Transform", "Divergent plates pull apart, convergent plates collide, and transform plates slide past each other."],
+  ["What was the supercontinent that broke apart about 200 million years ago?", "Pangaea", "The idea of drifting continents was first proposed by Alfred Wegener in 1912."],
+  ["What is the 'Ring of Fire'?", "A horseshoe of volcanoes and earthquake zones around the Pacific", "About 75% of the world's volcanoes and 90% of its earthquakes occur along it."],
+  ["What is the deepest point on Earth?","Challenger Deep, in the Mariana Trench","Roughly how deep is the Challenger Deep?","About 11,000 m (≈36,000 ft)"],
+  ["What is the largest ocean?", "Pacific Ocean", "What is the smallest ocean?", "Arctic Ocean", "It covers more area than all of Earth's land combined."],
+  ["What is the longest mountain range on Earth?","The mid-ocean ridge system"],
+  ["What are the three main types of rock?","Igneous, sedimentary, metamorphic","Which rock type forms from cooled magma or lava?","Igneous"],
+  ["In which layer of the atmosphere do we live and does weather happen?","Troposphere","Which atmospheric layer contains the ozone layer?","Stratosphere"],
+  ["How old is Earth?", "About 4.5 billion years", "The universe is about three times older, around 13.8 billion years."]
+],
 
-["Film Directors","Which director made The Dark Knight and Inception?","Christopher Nolan"],
-["Film Directors","Which director made Jurassic Park and Schindler's List?","Steven Spielberg"],
-["Film Directors","Which director made Pulp Fiction and Django Unchained?","Quentin Tarantino"],
-["Film Directors","Which Canadian director made Titanic and Avatar?","James Cameron"],
-["Film Directors","Which Swedish director made The Seventh Seal?","Ingmar Bergman"],
-["Film Directors","Which Russian director made Stalker and Andrei Rublev?","Andrei Tarkovsky"],
-["Film Directors","Which director made Arrival and Dune?","Denis Villeneuve"],
-["Film Directors","Which director made Goodfellas and Taxi Driver?","Martin Scorsese"],
-["Film Directors","Which director made Fight Club and The Social Network?","David Fincher"],
-["Film Directors","Which director made Edward Scissorhands and Beetlejuice?","Tim Burton"],
-["Film Directors","Which British director made Snatch and Lock, Stock and Two Smoking Barrels?","Guy Ritchie"],
-["Film Directors","Which New Zealand director made The Fellowship of the Ring?","Peter Jackson"],
+"Renewable Energy": [
+  ["What are the five major renewable energy sources?","Solar, wind, hydroelectric, geothermal, biomass"],
+  ["What does PV stand for?","Photovoltaic","What does a photovoltaic cell convert?","Sunlight into electricity"],
+  ["What is the major problem with solar and wind power?", "Intermittency", "What technology addresses intermittency by storing excess power?", "Batteries / energy storage", "The sun doesn't always shine and the wind doesn't always blow, so supply doesn't match demand."],
+  ["What renewable energy source uses Earth's internal heat?","Geothermal","Which island nation gets nearly all its electricity from hydro and geothermal?","Iceland"],
+  ["What renewable energy source uses moving water?","Hydroelectric","What is the world's largest hydroelectric dam?","Three Gorges Dam, China"],
+  ["What renewable energy source uses organic material?","Biomass"],
+  ["What is offshore wind?","Wind turbines located in bodies of water"],
+  ["What is tidal power?","Electricity from the rise and fall of ocean tides"],
+  ["Is nuclear energy renewable?", "No, although it is a low-carbon energy source", "Its fuel, uranium, is mined and finite, but it produces almost no carbon emissions."],
+  ["What greenhouse gas is most associated with fossil-fuel combustion?", "Carbon dioxide (CO₂)", "What gas is the main component of natural gas?", "Methane", "Fossil fuels are coal, oil and natural gas."],
+  ["What does 'net zero' mean?","Emitting no more greenhouse gas than you remove"],
+  ["Which country produces the most solar and wind power?","China"]
+],
 
-["Famous Painters","Who painted the Mona Lisa and The Last Supper?","Leonardo da Vinci"],
-["Famous Painters","Who painted The Starry Night?","Vincent van Gogh"],
-["Famous Painters","Who painted Guernica?","Pablo Picasso"],
-["Famous Painters","Who painted The Creation of Adam?","Michelangelo"],
-["Famous Painters","Who painted the Water Lilies series?","Claude Monet"],
-["Famous Painters","Who painted Girl with a Pearl Earring?","Johannes Vermeer"],
-["Famous Painters","Who painted The Persistence of Memory?","Salvador Dalí"],
-["Famous Painters","Who painted The Scream?","Edvard Munch"],
-["Famous Painters","Who painted The Two Fridas?","Frida Kahlo"],
+"Generals": [
+  ["This French nobleman volunteered as a major general in the Continental Army, fighting alongside Washington. Who was he?", "Marquis de Lafayette (1757–1834), France", "Which general is called 'the Hero of Two Worlds'?", "Marquis de Lafayette", "He was only 19 when he joined the American cause."],
+  ["Who commanded the Continental Army (1775–1783) and became the first U.S. president?","George Washington (1732–1799), United States","Where did Washington's army endure the brutal winter of 1777–78?","Valley Forge"],
+  ["Which American general won the Battle of New Orleans (1815) and later became the 7th president?","Andrew Jackson (1767–1845), United States","What nickname did Andrew Jackson's troops give him?","Old Hickory"],
+  ["Which Union general commanded all Union armies (1864–65) and later became president?", "Ulysses S. Grant (1822–1885), United States", "Which 1863 Union victory, won by Grant, split the Confederacy along the Mississippi?", "Vicksburg", "He's on the $50 bill."],
+  ["Which general commanded the Confederate Army of Northern Virginia and surrendered at Appomattox?", "Robert E. Lee (1807–1870), Confederacy", "Which 1863 battle was Lee's failed invasion of the North and the Civil War's turning point?", "Gettysburg", "Lincoln first offered him command of the Union army; he declined to side with Virginia."],
+  ["Which five-star general commanded Allied forces in the Pacific in WWII and UN forces in Korea?","Douglas MacArthur (1880–1964), United States","Which bold 1950 amphibious landing did MacArthur lead in Korea?","Inchon"],
+  ["Which Korean admiral was famed for his undefeated record against Japan in the Imjin War (1592–98)?","Yi Sun-sin (1545–1598), Korea (Joseon)","What armored warships is Yi Sun-sin famous for?","Turtle ships (geobukseon)"],
+  ["Which Byzantine general reconquered North Africa and Italy (c. 530–554)?","Belisarius (c. 505–565), Byzantine Empire","Which emperor did Belisarius serve?","Justinian I"],
+  ["Who founded the Mongol Empire (r. 1206–1227), the largest contiguous land empire in history?", "Genghis Khan (1162–1227), Mongolia", "What was Genghis Khan's birth name?", "Temüjin", "At its height, his empire stretched from Korea to Eastern Europe."],
+  ["Which Macedonian king conquered the Persian Empire by age 30 (r. 336–323 BC)?", "Alexander the Great (356–323 BC), Macedon", "Which philosopher tutored Alexander the Great?", "Aristotle", "He never lost a battle and died at 32 in Babylon."],
+  ["Which French general became Emperor (r. 1804–1815) and dominated Europe until his defeat?","Napoleon Bonaparte (1769–1821), France","Where was Napoleon finally defeated in 1815?","Waterloo (Belgium)","He died in exile on the remote Atlantic island of Saint Helena."],
+  ["Which British general defeated Napoleon at Waterloo?", "Duke of Wellington (1769–1852), Britain", "He later became British prime minister."],
+  ["Which Roman general conquered Gaul (58–50 BC) and triggered a civil war?", "Julius Caesar (100–44 BC), Rome", "What river did Caesar cross in 49 BC, starting a civil war?", "The Rubicon", "He was assassinated on the Ides of March (March 15), 44 BC."],
+  ["Which Carthaginian general crossed the Alps with war elephants to invade Italy?", "Hannibal Barca (247–c. 183 BC), Carthage", "His victory at Cannae (216 BC) is still studied in military academies."],
+  ["Which Persian ruler founded the Achaemenid Empire (r. 559–530 BC) and freed the Jewish captives in Babylon?","Cyrus the Great (c. 600–530 BC), Persia","Which great city did Cyrus capture in 539 BC?","Babylon"],
+  ["Which Arab commander, active 629–638 AD, never lost a battle in the early Muslim conquests?","Khalid ibn al-Walid (592–642 AD), Arabia","What was Khalid ibn al-Walid's nickname?","The Sword of Allah","His victory at Yarmouk (636) ended Byzantine rule in Syria."],
+  ["Which sultan recaptured Jerusalem from the Crusaders in 1187?", "Saladin (1137–1193), Egypt & Syria", "He was famous even among his enemies for mercy and chivalry."],
+  ["Which Ptolemaic queen of Egypt (r. 51–30 BC) allied with Caesar and Antony?","Cleopatra (69–30 BC), Egypt","Which 31 BC naval battle sealed the defeat of Cleopatra and Antony?","Battle of Actium"],
+  ["Which Chinese general is credited with writing The Art of War?", "Sun Tzu (c. 544–496 BC), China", "Its most famous idea is that the best victory is winning without fighting."],
+  ["Which teenage French heroine led the relief of Orléans in 1429?", "Joan of Arc (1412–1431), France", "She was burned at the stake at 19 and later declared a saint."],
+  ["Which chieftain defeated and killed Ferdinand Magellan at the Battle of Mactan (1521)?", "Lapu-Lapu, Philippines (Mactan)", "Who is honored as the first Filipino hero to resist Spanish colonization?", "Lapu-Lapu", "His statue stands in Mactan, and a Philippine fish, the lapu-lapu (grouper), is named after him."]
+]
+},
 
-["Female CEOs","Who is the CEO of Ark Invest?","Cathie Wood"],
-["Female CEOs","Who is the CEO of GM?","Mary Barra"],
-["Female CEOs","Who is the first woman to lead a major Wall Street bank, as CEO of Citigroup?","Jane Fraser"],
-["Female CEOs","Who is the CEO of Advanced Micro Devices (AMD)?","Lisa Su"],
+/* ======================= DECK 2 ======================= */
+"Cultural & Global Literacy": {
 
-["Trailblazing Women","Who was a key figure in the Underground Railroad?","Harriet Tubman"],
-["Trailblazing Women","Who sparked the Montgomery Bus Boycott?","Rosa Parks"],
-["Trailblazing Women","Who was the first woman and first Black U.S. Vice President?","Kamala Harris"],
-["Trailblazing Women","Who was the first Black First Lady of the United States?","Michelle Obama"],
-["Trailblazing Women","Who was the first Black woman in space?","Mae Jemison"],
-["Trailblazing Women","Who holds 23 Grand Slam singles titles in tennis?","Serena Williams"],
-["Trailblazing Women","Who was the first self-made female millionaire in America?","Madam C.J. Walker"],
-["Trailblazing Women","Who was a leading suffragist who fought for women's right to vote?","Susan B. Anthony"],
-["Trailblazing Women","Who was the first Black woman elected to the U.S. Congress and to run for president?","Shirley Chisholm"],
-["Trailblazing Women","Which abolitionist and women's rights activist is famous for her \"Ain't I a Woman?\" speech?","Sojourner Truth"],
-["Trailblazing Women","Which investigative journalist led the anti-lynching movement?","Ida B. Wells"],
+"Civilizations": [
+  ["Which ancient civilization is known for philosophy, democracy, theater and the Olympic Games?", "Greeks", "In which Greek city-state was democracy born?", "Athens", "The first recorded Olympic Games were held in 776 BC at Olympia."],
+  ["Which Mesoamerican civilization is known for chinampa farming and human sacrifice?","The Aztecs","What was the Aztec capital, on whose ruins Mexico City stands?","Tenochtitlan"],
+  ["Which civilization is known for roads, aqueducts, law and a vast empire?", "Romans", "What language did the ancient Romans speak?", "Latin", "Their concrete was so durable that some Roman structures still stand after 2,000 years."],
+  ["Which civilization is known for an advanced calendar, astronomy and pyramid temples?", "Maya", "Which great Maya city lies in the jungle of northern Guatemala?", "Tikal", "The Maya were among the first to use the concept of zero."],
+  ["Which civilization built the pyramids and used hieroglyphic writing?","Egyptians","What stone helped scholars decode Egyptian hieroglyphs?","The Rosetta Stone"],
+  ["Which civilization in modern Iraq is considered one of the first, known for cuneiform?","Sumerians","What region between the Tigris and Euphrates is called the 'cradle of civilization'?","Mesopotamia"],
+  ["Which civilization gave us paper, gunpowder, silk and the compass?", "Ancient China", "Which dynasty first unified China in 221 BC?", "Qin dynasty", "These are known as China's 'Four Great Inventions' (the fourth is printing)."],
+  ["Which Andean civilization built Machu Picchu and a vast road network?", "The Inca", "What was the Inca capital?", "Cusco", "They had no written language; they kept records with knotted strings called quipu."],
+  ["Which Bronze Age civilization built Harappa and Mohenjo-daro?","Indus Valley Civilization"],
+  ["Which seafaring civilization created the alphabet that became the ancestor of ours?", "Phoenicians", "They were based in modern-day Lebanon and were famous for purple dye."]
+],
 
-["Seas of the World","What is the largest sea in the world?","Philippine Sea"],
-["Seas of the World","What is the largest inland sea?","Caspian Sea"],
-["Seas of the World","Which sea lies between Europe and Africa?","Mediterranean Sea"],
-["Seas of the World","Which sea connects to the Gulf of Mexico?","Caribbean Sea"],
-["Seas of the World","Which sea lies in the western Pacific?","South China Sea"],
-["Seas of the World","Which sea lies between Europe and Asia, near Turkey?","Black Sea"],
-["Seas of the World","Which sea lies between Africa and Asia and is named for its color?","Red Sea"],
-["Seas of the World","Which sea is the saltiest and one of the lowest points on Earth?","Dead Sea"],
+"Religious Texts": [
+  ["Which religious text is central to Christianity?", "The Bible", "What are the two main parts of the Christian Bible?", "Old Testament and New Testament", "It's the best-selling book of all time."],
+  ["Which religious text is central to Islam?", "The Quran", "In what language was the Quran revealed?", "Arabic", "Muslims believe it was revealed to the Prophet Muhammad over about 23 years."],
+  ["Which religious text is central to Judaism?", "The Torah", "What is the full Hebrew Bible called?", "The Tanakh", "It's the first five books of the Hebrew Bible, traditionally attributed to Moses."],
+  ["Which religious text is central to Buddhism?","The Tripitaka","Who founded Buddhism?","Siddhartha Gautama (the Buddha)"],
+  ["Which religious texts are central to Hinduism?", "The Vedas", "Which Hindu scripture is a dialogue between Krishna and Arjuna?", "Bhagavad Gita", "Hinduism is often considered the world's oldest living major religion."],
+  ["What is the holy scripture of Sikhism?","Guru Granth Sahib"],
+  ["What book records the teachings of Confucius?", "The Analects", "What is the central text of Taoism?", "Tao Te Ching", "Confucius' ideas on family, respect and duty shaped Chinese culture for over 2,000 years."],
+  ["What are the Five Pillars of Islam?", "Faith (shahada), prayer, charity, fasting, pilgrimage (Hajj)", "Muslims who are able are expected to make the Hajj pilgrimage to Mecca once in their lifetime."],
+  ["Which book do Latter-day Saints use as scripture alongside the Bible?","The Book of Mormon"]
+],
 
-["Zodiac Signs","Which zodiac sign's symbol is the Bull?","Taurus"],
-["Zodiac Signs","Which zodiac sign's symbol is the Crab?","Cancer"],
-["Zodiac Signs","Which zodiac sign's symbol is the Ram?","Aries"],
-["Zodiac Signs","Which zodiac sign's symbol is the Twins?","Gemini"],
-["Zodiac Signs","Which zodiac sign's symbol is the Lion?","Leo"],
-["Zodiac Signs","Which zodiac sign's symbol is the Virgin?","Virgo"],
-["Zodiac Signs","Which zodiac sign's symbol is the Scales?","Libra"],
-["Zodiac Signs","Which zodiac sign's symbol is the Scorpion?","Scorpio"],
-["Zodiac Signs","Which zodiac sign's symbol is the Archer?","Sagittarius"],
-["Zodiac Signs","Which zodiac sign's symbol is the Goat-fish?","Capricorn"],
-["Zodiac Signs","Which zodiac sign's symbol is the Water Bearer?","Aquarius"],
-["Zodiac Signs","Which zodiac sign's symbol is the Fish?","Pisces"],
+"Film Directors": [
+  ["Which director made The Dark Knight and Inception?","Christopher Nolan","Which Christopher Nolan film won Best Picture?","Oppenheimer (2023)"],
+  ["Which director made Jurassic Park and Schindler's List?","Steven Spielberg","Which 1975 Spielberg shark film created the summer blockbuster?","Jaws"],
+  ["Which director made Pulp Fiction and Django Unchained?", "Quentin Tarantino", "Which Tarantino film won the Palme d'Or in 1994?", "Pulp Fiction", "He has said he'll retire after directing 10 films."],
+  ["Which Canadian director made Titanic and Avatar?", "James Cameron", "Which 1984 James Cameron film starred Schwarzenegger as a killer cyborg?", "The Terminator", "Avatar is the highest-grossing film of all time."],
+  ["Which Swedish director made The Seventh Seal?","Ingmar Bergman","In The Seventh Seal, what game does a knight play against Death?","Chess"],
+  ["Which Russian director made Stalker and Andrei Rublev?","Andrei Tarkovsky","Which Tarkovsky film follows a guide leading men into 'the Zone'?","Stalker"],
+  ["Which director made Arrival and Dune?","Denis Villeneuve","Which Villeneuve film is a sequel to a 1982 Ridley Scott classic?","Blade Runner 2049"],
+  ["Which director made Goodfellas and Taxi Driver?", "Martin Scorsese", "Which film finally won Scorsese the Best Director Oscar?", "The Departed", "He has frequently worked with Robert De Niro and Leonardo DiCaprio."],
+  ["Which director made Fight Club and The Social Network?","David Fincher","Which Fincher film is about the founding of Facebook?","The Social Network"],
+  ["Which director made Edward Scissorhands and Beetlejuice?","Tim Burton","Who directed the 1989 Batman starring Michael Keaton?","Tim Burton"],
+  ["Which British director made Snatch and Lock, Stock and Two Smoking Barrels?","Guy Ritchie"],
+  ["Which New Zealand director made The Lord of the Rings trilogy?","Peter Jackson","Which Lord of the Rings film won 11 Oscars?","The Return of the King"],
+  ["Which director made 2001: A Space Odyssey and The Shining?","Stanley Kubrick"],
+  ["Which 'Master of Suspense' directed Psycho and Vertigo?", "Alfred Hitchcock", "He never won a competitive Oscar for directing."],
+  ["Which Japanese director made Seven Samurai and Rashomon?", "Akira Kurosawa", "Which Studio Ghibli director made Spirited Away?", "Hayao Miyazaki", "Seven Samurai was remade in Hollywood as The Magnificent Seven."],
+  ["Who directed The Godfather and Apocalypse Now?", "Francis Ford Coppola", "The Godfather and The Godfather Part II both won Best Picture."],
+  ["Which South Korean director's Parasite was the first non-English film to win Best Picture?", "Bong Joon-ho", "Parasite won Best Picture in 2020."],
+  ["Who directed Alien, Blade Runner and Gladiator?","Ridley Scott"],
+  ["Who directed The Grand Budapest Hotel?","Wes Anderson"]
+],
 
-["Largest Islands","What is the world's largest island?","Greenland"],
-["Largest Islands","What is the largest tropical island, known for its biodiversity?","New Guinea"],
-["Largest Islands","Which island is famous for rainforest and orangutans?","Borneo"],
-["Largest Islands","Which island nation is known for lemurs and unique wildlife?","Madagascar"],
-["Largest Islands","Which Arctic Canadian island is known for glaciers and Inuit communities?","Baffin Island"],
-["Largest Islands","What is the largest island in Antarctica?","Alexander Island"],
-["Largest Islands","What is the largest island in South America?","Tierra del Fuego"],
+"Famous Painters": [
+  ["Who painted the Mona Lisa and The Last Supper?", "Leonardo da Vinci", "In which museum is the Mona Lisa displayed?", "The Louvre, Paris", "He was also an inventor who sketched designs for flying machines centuries before airplanes."],
+  ["Who painted The Starry Night?","Vincent van Gogh","Which Dutch painter famously cut off part of his own ear?","Vincent van Gogh","The Starry Night (1889) hangs at MoMA in New York."],
+  ["Who painted Guernica?", "Pablo Picasso", "Which art movement did Picasso co-found with Georges Braque?", "Cubism", "It protests the 1937 bombing of a Spanish town during the Spanish Civil War."],
+  ["Who painted The Creation of Adam?", "Michelangelo", "Where is The Creation of Adam painted?", "The Sistine Chapel ceiling, Vatican City", "He also sculpted the statue of David in Florence."],
+  ["Who painted the Water Lilies series?","Claude Monet","Which art movement was named after a Monet painting?","Impressionism"],
+  ["Who painted Girl with a Pearl Earring?", "Johannes Vermeer", "Vermeer was Dutch; the painting is sometimes called the 'Mona Lisa of the North.'"],
+  ["Who painted The Persistence of Memory?","Salvador Dalí","Which art movement was Salvador Dalí part of?","Surrealism"],
+  ["Who painted The Scream?", "Edvard Munch", "What nationality was Edvard Munch?", "Norwegian", "It's one of the most expensive paintings ever sold; a version went for $120 million in 2012."],
+  ["Who painted The Two Fridas?","Frida Kahlo","Which Mexican muralist was married to Frida Kahlo?","Diego Rivera"],
+  ["Who painted The Night Watch?", "Rembrandt", "Rembrandt was Dutch; the painting hangs in the Rijksmuseum in Amsterdam."],
+  ["Who painted The Birth of Venus?","Sandro Botticelli"],
+  ["Who painted The Kiss, covered in gold leaf?","Gustav Klimt"],
+  ["Which Japanese artist made The Great Wave off Kanagawa?","Katsushika Hokusai"],
+  ["Which pop artist made Campbell's Soup Cans?", "Andy Warhol", "He coined the idea that everyone would have '15 minutes of fame.'"],
+  ["Who painted The School of Athens?", "Raphael", "It's in the Vatican and shows Plato and Aristotle at its center."],
+  ["Who painted American Gothic?","Grant Wood"]
+],
 
-["Mountain Ranges","What is the tallest mountain range in the world?","Himalayas"],
-["Mountain Ranges","Which mountain range is the most traveled and famous in Europe?","Alps"],
-["Mountain Ranges","What is the longest mountain range in the US?","Rockies"],
-["Mountain Ranges","What is the longest mountain range in the world (South America)?","Andes"],
-["Mountain Ranges","Which range contains the second-tallest mountain, K2?","Karakoram"],
-["Mountain Ranges","Which mountain range is the most remote?","Antarctic Mountains"],
+"Female CEOs": [
+  ["Who is the CEO of Ark Invest?","Cathie Wood","Which investment firm does Cathie Wood run?","ARK Invest","ARK is known for actively managed thematic ETFs betting on 'disruptive innovation' (ARKK is the flagship)."],
+  ["Who is the CEO of GM?","Mary Barra","Which automaker does Mary Barra lead?","General Motors","In 2014 she became the first woman to lead a major global automaker."],
+  ["Who is the first woman to lead a major Wall Street bank, as CEO of Citigroup?","Jane Fraser","Which bank does Jane Fraser lead?","Citigroup"],
+  ["Who is the CEO of Advanced Micro Devices (AMD)?","Lisa Su","Which chip company has Lisa Su led since 2014?","AMD","She is a distant cousin of Nvidia CEO Jensen Huang."],
+  ["Who was the first woman to run a Fortune 500 company (1972)?","Katharine Graham","Which company did Katharine Graham run?","The Washington Post Company"],
+  ["Who led PepsiCo as CEO from 2006 to 2018?","Indra Nooyi","Which company did Indra Nooyi lead from 2006 to 2018?","PepsiCo"],
+  ["Who was IBM's first female CEO (2012–2020)?","Ginni Rometty","Which company did Ginni Rometty lead?","IBM"],
+  ["Who founded Spanx and became a self-made billionaire?","Sara Blakely","Which shapewear company did Sara Blakely found?","Spanx"]
+],
 
-["Famous Mountains","What is the tallest mountain above sea level?","Mount Everest"],
-["Famous Mountains","What is the second-tallest mountain in the world?","K2"],
-["Famous Mountains","What is the tallest mountain including its underwater base?","Mauna Kea"],
-["Famous Mountains","Which iconic mountain is located in Japan?","Mount Fuji"],
-["Famous Mountains","Which mountain is known for its near-perfect pyramid shape?","Matterhorn"],
-["Famous Mountains","What is the tallest mountain in the US?","Denali"],
-["Famous Mountains","Which dramatic spire mountain is in Patagonia?","Fitz Roy"],
-["Famous Mountains","What is the highest mountain in Africa?","Mount Kilimanjaro"],
-["Famous Mountains","Which Nepalese mountain is considered the deadliest to climb?","Annapurna"],
+"Trailblazing Women": [
+  ["Who was a key figure in the Underground Railroad?", "Harriet Tubman", "What nickname did Harriet Tubman earn?", "Moses", "She escaped slavery herself, then went back about 13 times to lead roughly 70 others to freedom."],
+  ["Who sparked the Montgomery Bus Boycott?", "Rosa Parks", "In which city did Rosa Parks refuse to give up her bus seat in 1955?", "Montgomery, Alabama", "The boycott lasted 381 days and made Martin Luther King Jr. a national leader."],
+  ["Who was the first woman and first Black U.S. vice president?","Kamala Harris","Under which president did Kamala Harris serve as vice president?","Joe Biden"],
+  ["Who was the first Black First Lady of the United States?","Michelle Obama","What is the title of Michelle Obama's best-selling memoir?","Becoming"],
+  ["Who was the first Black woman in space?","Mae Jemison","On which space shuttle did Mae Jemison fly in 1992?","Endeavour"],
+  ["Who holds 23 Grand Slam singles titles in tennis?","Serena Williams","Which tennis star, Serena's sister, won 7 Grand Slam singles titles?","Venus Williams"],
+  ["Who was the first self-made female millionaire in America?","Madam C.J. Walker","What made Madam C.J. Walker her fortune?","Hair-care products for Black women"],
+  ["Who was a leading suffragist who fought for women's right to vote?","Susan B. Anthony","Which amendment (1920) gave women the right to vote?","The 19th Amendment"],
+  ["Who was the first Black woman elected to Congress and to run for a major-party presidential nomination?","Shirley Chisholm","What was Shirley Chisholm's campaign slogan?","Unbought and Unbossed"],
+  ["Which abolitionist is famous for her “Ain't I a Woman?” speech?","Sojourner Truth"],
+  ["Which investigative journalist led the anti-lynching movement?","Ida B. Wells"],
+  ["Who was the first woman to fly solo across the Atlantic?", "Amelia Earhart", "She disappeared over the Pacific in 1937 while trying to fly around the world."],
+  ["Who was the first woman in space (1963)?","Valentina Tereshkova","Who was the first American woman in space?","Sally Ride"],
+  ["Who was the first woman on the U.S. Supreme Court?", "Sandra Day O'Connor", "Who was the second woman on the Supreme Court, known as 'RBG'?", "Ruth Bader Ginsburg", "She was appointed by Ronald Reagan in 1981."],
+  ["Who is the youngest Nobel Peace Prize laureate?", "Malala Yousafzai", "She won at 17, after surviving being shot by the Taliban for promoting girls' education."],
+  ["Who became the first female president of the Philippines in 1986?", "Corazon Aquino", "She came to power through the People Power Revolution that ousted Ferdinand Marcos."]
+],
 
-["Record Labels","Which is the top highest-selling record label of all time?","Universal Music Group"],
-["Record Labels","Which major record label has the most Grammy wins?","Sony Music Entertainment"],
-["Record Labels","Name the third of the top three highest-selling record labels.","Warner Music Group"],
+"Seas of the World": [
+  ["What is the largest sea in the world?", "Philippine Sea", "Which sea has no land coastline, bounded only by ocean currents?", "Sargasso Sea", "It lies east of the Philippines, stretching north toward Taiwan and Japan."],
+  ["What is the largest inland sea?","Caspian Sea","Which Central Asian sea largely dried up due to Soviet irrigation projects?","Aral Sea"],
+  ["Which sea lies between Europe and Africa?", "Mediterranean Sea", "What strait connects the Mediterranean to the Atlantic?", "Strait of Gibraltar", "Its name comes from Latin for 'in the middle of the land.'"],
+  ["Which sea connects to the Gulf of Mexico?","Caribbean Sea"],
+  ["Which sea in the western Pacific is a major shipping and territorial hotspot?", "South China Sea", "About a third of global shipping passes through it, and China, the Philippines, Vietnam and others claim parts of it."],
+  ["Which sea lies between Europe and Asia, north of Turkey?","Black Sea","Which strait links the Black Sea to the Sea of Marmara?","The Bosphorus"],
+  ["Which sea lies between Africa and Asia and is named for a color?","Red Sea","What canal links the Red Sea and the Mediterranean?","Suez Canal"],
+  ["Which sea is the saltiest and sits at one of the lowest points on Earth?","Dead Sea","Why can you float so easily in the Dead Sea?","Its extreme salt content makes the water very dense"],
+  ["Which sea lies between India and the Arabian Peninsula?","Arabian Sea"],
+  ["Which sea borders Sweden, Finland and the Baltic states?","Baltic Sea"]
+],
 
-["Film Studios","What is the parent company of Universal Pictures?","Comcast"],
-["Film Studios","What is the parent company of Warner Bros. Pictures?","Warner Bros. Discovery"],
-["Film Studios","What is the parent company of 20th Century Studios?","The Walt Disney Company"],
-["Film Studios","What is the parent company of Columbia Pictures?","Sony Group Corporation"],
-["Film Studios","What is the parent company of Paramount Pictures?","Paramount Global"],
-["Film Studios","What is the parent company of Walt Disney Studios?","The Walt Disney Company"],
+"Zodiac Signs": [
+  ["Which zodiac sign's symbol is the Ram?", "Aries", "Which zodiac sign covers Mar 21 – Apr 19?", "Aries"],
+  ["Which zodiac sign's symbol is the Bull?", "Taurus", "Which zodiac sign covers Apr 20 – May 20?", "Taurus"],
+  ["Which zodiac sign's symbol is the Twins?", "Gemini", "Which zodiac sign covers May 21 – Jun 20?", "Gemini"],
+  ["Which zodiac sign's symbol is the Crab?", "Cancer", "Which zodiac sign covers Jun 21 – Jul 22?", "Cancer"],
+  ["Which zodiac sign's symbol is the Lion?", "Leo", "Which zodiac sign covers Jul 23 – Aug 22?", "Leo"],
+  ["Which zodiac sign's symbol is the Virgin?", "Virgo", "Which zodiac sign covers Aug 23 – Sep 22?", "Virgo"],
+  ["Which zodiac sign's symbol is the Scales?", "Libra", "Which zodiac sign covers Sep 23 – Oct 22?", "Libra"],
+  ["Which zodiac sign's symbol is the Scorpion?", "Scorpio", "Which zodiac sign covers Oct 23 – Nov 21?", "Scorpio"],
+  ["Which zodiac sign's symbol is the Archer?", "Sagittarius", "Which zodiac sign covers Nov 22 – Dec 21?", "Sagittarius"],
+  ["Which zodiac sign's symbol is the Goat-fish?", "Capricorn", "Which zodiac sign covers Dec 22 – Jan 19?", "Capricorn"],
+  ["Which zodiac sign's symbol is the Water Bearer?", "Aquarius", "Which zodiac sign covers Jan 20 – Feb 18?", "Aquarius"],
+  ["Which zodiac sign's symbol is the Fish?", "Pisces", "Which zodiac sign covers Feb 19 – Mar 20?", "Pisces"],
+  ["What are the 12 animals of the Chinese zodiac, in order?", "Rat, Ox, Tiger, Rabbit, Dragon, Snake, Horse, Goat, Monkey, Rooster, Dog, Pig", "Which Chinese zodiac animal is 2026?", "Horse", "Each year is tied to one animal, so the cycle repeats every 12 years."]
+],
 
-["History's Diseases","Which disease causes high fever and a blistering rash, and was eradicated by vaccination?","Smallpox"],
-["History's Diseases","Which plague spread via fleas living on rats?","Black Death (Bubonic Plague)"],
-["History's Diseases","Which disease is caused by bacteria that affect the lungs?","Tuberculosis"],
-["History's Diseases","Which disease spreads through the bite of an infected female mosquito?","Malaria"],
-["History's Diseases","Which 1918 pandemic came from an H1N1 virus that originated in birds?","Spanish Flu"],
-["History's Diseases","Which virus enters through the mouth and can cause paralysis?","Polio"],
-["History's Diseases","Which deadly virus is believed to originate from bats?","Ebola"],
-["History's Diseases","Which disease, spread by mosquitoes, shares its name with a color?","Yellow Fever"],
-["History's Diseases","Which virus is transmitted through specific bodily fluids and can lead to AIDS?","HIV"],
+"Largest Islands": [
+  ["What is the world's largest island?", "Greenland", "Which country does Greenland belong to?", "The Kingdom of Denmark (self-governing)", "About 80% of it is covered by an ice sheet."],
+  ["What is the largest tropical island, known for its biodiversity?","New Guinea","Which two countries share New Guinea?","Indonesia and Papua New Guinea"],
+  ["Which island is famous for rainforest and orangutans?","Borneo","Which three countries share Borneo?","Indonesia, Malaysia, Brunei"],
+  ["Which island nation is known for lemurs and unique wildlife?", "Madagascar", "Off which country's coast is Madagascar?", "Mozambique (southeast Africa)", "About 90% of its wildlife is found nowhere else on Earth."],
+  ["Which Arctic island is known for glaciers and Inuit communities?","Baffin Island","What is Canada's largest island?","Baffin Island"],
+  ["What is the largest island in Antarctica?","Alexander Island"],
+  ["What is the largest island in South America?","Tierra del Fuego","Which two countries share Tierra del Fuego?","Argentina and Chile"],
+  ["What is the largest island entirely within Indonesia?","Sumatra"],
+  ["What is Japan's largest island?", "Honshu", "Tokyo, Kyoto and Osaka are all on Honshu."],
+  ["What is Europe's largest island?", "Great Britain", "It contains England, Scotland and Wales."],
+  ["What is the largest island of the Philippines?", "Luzon", "Manila is on Luzon. The Philippines has over 7,600 islands."],
+  ["Why isn't Australia counted as the world's largest island?","It's classified as a continent"]
+],
 
-["Top Writers","Who wrote Hamlet and Romeo and Juliet — the best-selling author of all time?","William Shakespeare"],
-["Top Writers","Who wrote Murder on the Orient Express — the best-selling female author of all time?","Agatha Christie"],
-["Top Writers","Who wrote Pride and Prejudice?","Jane Austen"],
-["Top Writers","Who wrote A Tale of Two Cities and Great Expectations?","Charles Dickens"],
-["Top Writers","Who wrote Adventures of Huckleberry Finn?","Mark Twain"],
-["Top Writers","Who wrote The Old Man and the Sea?","Ernest Hemingway"],
-["Top Writers","Who wrote 1984 and Animal Farm?","George Orwell"],
-["Top Writers","Who wrote Harry Potter and the Sorcerer's Stone?","J.K. Rowling"],
-["Top Writers","Who wrote The Shining and It?","Stephen King"],
-["Top Writers","Who wrote The Lord of the Rings and The Hobbit?","J.R.R. Tolkien"],
-["Top Writers","Who wrote Mrs Dalloway and To the Lighthouse?","Virginia Woolf"],
-["Top Writers","Who wrote Brave New World?","Aldous Huxley"],
+"Mountain Ranges": [
+  ["What is the tallest mountain range in the world?", "Himalayas", "Which range contains Mount Everest?", "Himalayas", "It holds most of the world's tallest peaks, including Everest; the name means 'abode of snow' in Sanskrit."],
+  ["Which mountain range is the most famous and traveled in Europe?", "Alps", "What is the highest peak in the Alps?", "Mont Blanc", "The Alps cross eight countries, including France, Switzerland, Italy and Austria."],
+  ["What is the longest mountain range in the U.S.?","Rockies","Which range forms North America's Continental Divide?","Rocky Mountains"],
+  ["What is the longest continental mountain range in the world?", "Andes", "What is the highest peak in the Andes and the Americas?", "Aconcagua", "It runs about 7,000 km through seven South American countries."],
+  ["Which range contains K2, the second-tallest mountain?","Karakoram"],
+  ["Which mountain range divides East and West Antarctica?","Transantarctic Mountains"],
+  ["Which old, eroded range runs along the eastern U.S.?", "Appalachian Mountains", "The Appalachian Trail runs about 3,500 km (2,200 mi) from Georgia to Maine."],
+  ["Which range traditionally divides Europe and Asia?","Ural Mountains"],
+  ["Which range stretches across Morocco, Algeria and Tunisia?","Atlas Mountains"],
+  ["Which range separates France and Spain?","Pyrenees"],
+  ["Which range between the Black and Caspian Seas holds Mount Elbrus, Europe's highest peak?","Caucasus"]
+],
 
-["Greek Gods","Who is the king of the Greek gods — god of sky, lightning, and justice?","Zeus"],
-["Greek Gods","Who is the queen of the gods — goddess of marriage and family?","Hera"],
-["Greek Gods","Who is the god of the sea, earthquakes, and horses?","Poseidon"],
-["Greek Gods","Who is the goddess of agriculture, harvest, and fertility?","Demeter"],
-["Greek Gods","Who is the goddess of wisdom, strategy, and warfare?","Athena"],
-["Greek Gods","Who is the god of light, music, prophecy, and healing?","Apollo"],
-["Greek Gods","Who is the goddess of the hunt and protector of young girls?","Artemis"],
-["Greek Gods","Who is the goddess of love, beauty, and desire?","Aphrodite"],
-["Greek Gods","Who is the god of war and violence?","Ares"],
-["Greek Gods","Who is the god of fire, metalworking, and craftsmanship?","Hephaestus"],
-["Greek Gods","Who is the messenger of the gods and god of trade and travel?","Hermes"],
-["Greek Gods","Who is the god of wine, celebration, and theater?","Dionysus"],
+"Famous Mountains": [
+  ["What is the tallest mountain above sea level?","Mount Everest","How tall is Mount Everest?","8,849 m (29,032 ft)","Who first summited Everest in 1953?","Edmund Hillary and Tenzing Norgay"],
+  ["What is the second-tallest mountain in the world?", "K2", "What is K2's nickname?", "The Savage Mountain", "It sits on the China–Pakistan border and is much harder to climb than Everest."],
+  ["What is the tallest mountain measured from its underwater base?","Mauna Kea","On which island is Mauna Kea?","Hawaii's Big Island"],
+  ["Which iconic mountain is located in Japan?", "Mount Fuji", "What type of mountain is Mount Fuji?", "An active stratovolcano", "It's Japan's tallest peak and last erupted in 1707."],
+  ["Which mountain is known for its near-perfect pyramid shape?","Matterhorn","Which two countries share the Matterhorn?","Switzerland and Italy"],
+  ["What is the tallest mountain in the U.S.?","Denali","In which state is Denali?","Alaska","The U.S. government officially renamed it Mount McKinley in 2025; the national park is still Denali."],
+  ["Which dramatic spire mountain is in Patagonia?","Fitz Roy"],
+  ["What is the highest mountain in Africa?", "Mount Kilimanjaro", "In which country is Kilimanjaro?", "Tanzania", "It's the world's tallest free-standing mountain and can be climbed without technical gear."],
+  ["Which Nepalese mountain is considered the deadliest to climb?","Annapurna"],
+  ["Which volcano destroyed Pompeii in AD 79?", "Mount Vesuvius", "The ash preserved the city so well that it's still being excavated today."],
+  ["Which Guatemalan volcano is famous for overnight hikes watching neighboring Fuego erupt?","Acatenango"],
+  ["What are the 'Seven Summits'?","The highest peak on each of the seven continents"]
+],
 
-["Famous Inventions","Who invented the printing press?","Johannes Gutenberg"],
-["Famous Inventions","Who invented the telephone?","Alexander Graham Bell"],
-["Famous Inventions","Who is credited with the practical light bulb?","Thomas Edison"],
-["Famous Inventions","Who achieved the first powered, controlled flight, in 1903?","The Wright Brothers"],
-["Famous Inventions","Who created the World Wide Web?","Tim Berners-Lee"],
-["Famous Inventions","Who invented the steam engine that powered the Industrial Revolution?","James Watt"],
-["Famous Inventions","Who developed the first fully electronic television system?","Philo Farnsworth"],
+"Record Labels": [
+  ["What is the highest-selling record label in the world?","Universal Music Group","What are the 'Big Three' record labels?","Universal Music Group, Sony Music, Warner Music Group"],
+  ["Which label, founded in Detroit by Berry Gordy, defined a 1960s sound?", "Motown", "Its name blends 'motor town,' Detroit's nickname. It launched the Supremes, Stevie Wonder and Michael Jackson."],
+  ["Which Memphis label first recorded Elvis Presley?","Sun Records"],
+  ["Which EMI label signed the Beatles?","Parlophone"],
+  ["Which label founded by Dr. Dre signed Eminem?","Aftermath Entertainment"]
+],
 
-["Major Empires","Which empire was one of the largest in ancient history, centered on the Mediterranean?","Roman Empire"],
-["Major Empires","Which was the largest contiguous land empire in history?","Mongol Empire"],
-["Major Empires","Which was the largest empire in history by territory?","British Empire"],
-["Major Empires","Which empire controlled Constantinople for centuries?","Ottoman Empire"],
-["Major Empires","Which was one of the earliest large world empires, in the Middle East?","Persian Empire"],
-["Major Empires","Which empire became a major colonial power after the Age of Exploration?","Spanish Empire"],
-["Major Empires","Which empire's dynasties shaped East Asian civilization for millennia?","Chinese Empire"],
+"Film Studios": [
+  ["What is the parent company of Universal Pictures?", "Comcast", "Which studio is owned by Comcast and uses a spinning globe logo?", "Universal Pictures", "Comcast is also the parent of NBC."],
+  ["What is the parent company of Warner Bros. Pictures?","Paramount Skydance (acquired Warner Bros. Discovery in 2026)","Which company outbid Netflix to buy Warner Bros. Discovery in 2026?","Paramount Skydance"],
+  ["What is the parent company of Paramount Pictures?","Paramount Skydance","Whose company merged with Paramount in 2025 to form Paramount Skydance?","David Ellison's Skydance Media"],
+  ["What is the parent company of 20th Century Studios?","The Walt Disney Company","In what year did Disney buy most of 21st Century Fox?","2019"],
+  ["What is the parent company of Columbia Pictures?", "Sony Group Corporation", "Sony is Japanese, so a major Hollywood studio is Japanese-owned."],
+  ["What is the parent company of Walt Disney Studios?", "The Walt Disney Company", "Which three studios did Disney buy in 2006, 2009 and 2012?", "Pixar, Marvel, Lucasfilm", "Disney also owns ESPN and ABC."],
+  ["What is MGM's parent company?","Amazon (since 2022)"],
+  ["Which indie studio released Everything Everywhere All at Once?","A24"]
+],
 
-["Famous Explorers","Who reached the Americas in 1492?","Christopher Columbus"],
-["Famous Explorers","Who traveled the Silk Road to China and documented the journey?","Marco Polo"],
-["Famous Explorers","Who led the first circumnavigation of the Earth?","Ferdinand Magellan"],
-["Famous Explorers","Who found the first sea route from Europe to India?","Vasco da Gama"],
-["Famous Explorers","Which explorer charted Australia and Pacific islands?","James Cook"],
-["Famous Explorers","Who conquered the Aztec Empire in Mexico?","Hernán Cortés"],
-["Famous Explorers","Who conquered the Inca Empire in Peru?","Francisco Pizarro"],
+"History's Diseases": [
+  ["Which disease causes a blistering rash and was eradicated by vaccination?", "Smallpox", "In what year was smallpox declared eradicated?", "1980", "It's the only human disease ever fully eradicated."],
+  ["Which plague spread via fleas living on rats?","Black Death (bubonic plague)","Roughly what share of Europe's population did the Black Death kill (1347–51)?","About one-third to one-half","The plague is caused by the bacterium Yersinia pestis."],
+  ["Which bacterial disease mainly attacks the lungs?", "Tuberculosis", "What was tuberculosis historically called?", "Consumption", "It's still one of the world's deadliest infectious diseases."],
+  ["Which disease spreads through the bite of an infected female mosquito?", "Malaria", "What type of organism causes malaria?", "A parasite (Plasmodium)", "Mosquitoes are the deadliest animal on Earth because of the diseases they spread."],
+  ["Which 1918 pandemic was caused by an H1N1 flu virus?","Spanish Flu","Roughly how many people died in the 1918 flu pandemic?","About 50 million"],
+  ["Which virus enters through the mouth and can cause paralysis?", "Polio", "Who developed the first polio vaccine (1955)?", "Jonas Salk", "FDR was paralyzed by an illness long believed to be polio."],
+  ["Which deadly virus is believed to originate from bats and was first identified in 1976?","Ebola","In which country was Ebola first identified?","Democratic Republic of the Congo (then Zaire)"],
+  ["Which mosquito-borne disease shares its name with a color?","Yellow Fever","Which disease helped doom France's attempt to dig the Panama Canal?","Yellow fever (along with malaria)"],
+  ["Which virus is transmitted through specific bodily fluids and can lead to AIDS?","HIV"],
+  ["Which waterborne disease did John Snow trace to a London water pump in 1854?","Cholera","Who is considered the father of modern epidemiology?","John Snow"],
+  ["Which virus caused the pandemic declared in March 2020?", "SARS-CoV-2 (COVID-19)", "It led to the first mRNA vaccines approved for widespread use."],
+  ["Which disease, caused by lack of vitamin C, plagued sailors?", "Scurvy", "British sailors were nicknamed 'limeys' because they were given citrus to prevent it."]
+],
 
-["Major Rivers","What is the longest river in the world?","Nile River"],
-["Major Rivers","What is the largest river by volume?","Amazon River"],
-["Major Rivers","What is the longest river in Asia?","Yangtze River"],
-["Major Rivers","Which major river runs through the central United States?","Mississippi River"],
-["Major Rivers","Which major European river flows through Central and Eastern Europe?","Danube River"],
-["Major Rivers","Which river is sacred in Hinduism?","Ganges River"],
-["Major Rivers","Which major Southeast Asian river runs from China to Vietnam?","Mekong River"],
+"Top Writers": [
+  ["Who wrote Hamlet and Romeo and Juliet — the best-selling author of all time?", "William Shakespeare", "What was the name of Shakespeare's London theater?", "The Globe", "He wrote about 37 plays and 154 sonnets, and invented many common English words."],
+  ["Who wrote Murder on the Orient Express — the best-selling female author ever?","Agatha Christie","Which Belgian detective did Agatha Christie create?","Hercule Poirot"],
+  ["Who wrote Pride and Prejudice?","Jane Austen","Who is the heroine of Pride and Prejudice?","Elizabeth Bennet"],
+  ["Who wrote A Tale of Two Cities and Great Expectations?", "Charles Dickens", "Which Dickens story features Ebenezer Scrooge?", "A Christmas Carol", "A Tale of Two Cities is set during the French Revolution."],
+  ["Who wrote Adventures of Huckleberry Finn?","Mark Twain","What was Mark Twain's real name?","Samuel Clemens"],
+  ["Who wrote The Old Man and the Sea?", "Ernest Hemingway", "Which prize did Hemingway win in 1954?", "Nobel Prize in Literature", "He was also an ambulance driver in WWI and a war correspondent."],
+  ["Who wrote 1984 and Animal Farm?", "George Orwell", "In 1984, who is the all-seeing leader?", "Big Brother", "Terms like 'Big Brother' and 'Orwellian' come from his work."],
+  ["Who wrote Harry Potter and the Sorcerer's Stone?", "J.K. Rowling", "Harry Potter is the best-selling book series in history."],
+  ["Who wrote The Shining and It?","Stephen King","In which state are most Stephen King stories set?","Maine"],
+  ["Who wrote The Lord of the Rings and The Hobbit?", "J.R.R. Tolkien", "He was an Oxford professor who invented whole languages for Middle-earth."],
+  ["Who wrote Mrs Dalloway and To the Lighthouse?","Virginia Woolf","Which Woolf essay argues a woman needs money and her own space to write?","A Room of One's Own"],
+  ["Who wrote Brave New World?","Aldous Huxley","Which dystopian novel features the drug 'soma'?","Brave New World"],
+  ["Who wrote War and Peace?", "Leo Tolstoy", "Who wrote Crime and Punishment?", "Fyodor Dostoevsky", "It's set during Napoleon's invasion of Russia in 1812."],
+  ["Who wrote Don Quixote?", "Miguel de Cervantes", "It's often called the first modern novel, and 'tilting at windmills' comes from it."],
+  ["Who wrote The Great Gatsby?", "F. Scott Fitzgerald", "Set in the 'Roaring Twenties,' it's a classic critique of the American Dream."],
+  ["Who wrote To Kill a Mockingbird?", "Harper Lee", "It won the Pulitzer Prize and is about racial injustice in the American South."],
+  ["Who wrote One Hundred Years of Solitude?","Gabriel García Márquez"],
+  ["Who is credited with the Iliad and the Odyssey?", "Homer", "The Iliad tells of the Trojan War; the Odyssey follows Odysseus's 10-year journey home."],
+  ["Who wrote The Grapes of Wrath?","John Steinbeck"],
+  ["Which Filipino national hero wrote Noli Me Tángere?", "José Rizal", "Spanish authorities executed him in 1896, which helped spark the Philippine Revolution."]
+],
 
-["Major Deserts","What is the largest hot desert in the world?","Sahara Desert"],
-["Major Deserts","Which desert covers most of the Arabian Peninsula?","Arabian Desert"],
-["Major Deserts","Which cold desert lies in northern China and Mongolia?","Gobi Desert"],
-["Major Deserts","Which semi-arid desert lies in southern Africa?","Kalahari Desert"],
-["Major Deserts","Which desert lies in California and Nevada?","Mojave Desert"],
-["Major Deserts","What is the driest nonpolar desert in the world?","Atacama Desert"],
-["Major Deserts","What is the largest desert overall?","Antarctic Desert"],
+"Greek Gods": [
+  ["Who is the king of the Greek gods — god of sky, lightning and justice?","Zeus","What is Zeus's Roman name?","Jupiter","Which Greek god's symbol is the thunderbolt?","Zeus"],
+  ["Who is the queen of the gods — goddess of marriage and family?","Hera","What is Hera's Roman name?","Juno"],
+  ["Who is the god of the sea, earthquakes and horses?","Poseidon","What is Poseidon's Roman name?","Neptune","Which Greek god carries a trident?","Poseidon"],
+  ["Who is the goddess of agriculture, harvest and fertility?","Demeter","What is Demeter's Roman name?","Ceres"],
+  ["Who is the goddess of wisdom, strategy and warfare?","Athena","What is Athena's Roman name?","Minerva","Which goddess's sacred animal is the owl?","Athena"],
+  ["Who is the god of light, music, prophecy and healing?","Apollo","What is Apollo's Roman name?","Apollo (the same)"],
+  ["Who is the goddess of the hunt and protector of young girls?","Artemis","What is Artemis's Roman name?","Diana"],
+  ["Who is the goddess of love, beauty and desire?","Aphrodite","What is Aphrodite's Roman name?","Venus"],
+  ["Who is the god of war and violence?","Ares","What is Ares's Roman name?","Mars"],
+  ["Who is the god of fire, metalworking and craftsmanship?","Hephaestus","What is Hephaestus's Roman name?","Vulcan"],
+  ["Who is the messenger of the gods and god of trade and travel?","Hermes","What is Hermes's Roman name?","Mercury","Which god wears winged sandals?","Hermes"],
+  ["Who is the god of wine, celebration and theater?","Dionysus","What is Dionysus's Roman name?","Bacchus"],
+  ["Who rules the underworld?", "Hades", "What is Hades's Roman name?", "Pluto", "Hades was a brother of Zeus and Poseidon."],
+  ["Who is the goddess of the hearth and home?","Hestia","What is Hestia's Roman name?","Vesta"],
+  ["Which Titan stole fire from the gods for humanity?", "Prometheus", "On which mountain did the Olympian gods live?", "Mount Olympus", "Zeus punished him by chaining him to a rock where an eagle ate his liver every day."]
+],
 
-["Famous Scientists","Who formulated the laws of motion and universal gravity?","Isaac Newton"],
-["Famous Scientists","Who developed the theory of relativity (E=mc²)?","Albert Einstein"],
-["Famous Scientists","Who improved the telescope and supported heliocentrism?","Galileo Galilei"],
-["Famous Scientists","Who proposed the theory of evolution by natural selection?","Charles Darwin"],
-["Famous Scientists","Who conducted pioneering research on radioactivity?","Marie Curie"],
-["Famous Scientists","Who developed alternating current (AC) electricity systems?","Nikola Tesla"],
-["Famous Scientists","Who developed germ theory and pasteurization?","Louis Pasteur"],
-["Famous Scientists","Who studied black holes and theoretical physics despite living with ALS?","Stephen Hawking"],
+"Famous Inventions": [
+  ["Who invented the printing press?", "Johannes Gutenberg", "Around what year did Gutenberg build his press?", "c. 1440", "His first major printed book was the Gutenberg Bible."],
+  ["Who invented the telephone?", "Alexander Graham Bell", "In what year was the telephone patented?", "1876", "His first words over the phone were 'Mr. Watson, come here, I want to see you.'"],
+  ["Who is credited with the practical light bulb?", "Thomas Edison", "Where was Edison's 'invention factory'?", "Menlo Park, New Jersey", "He held over 1,000 U.S. patents and also invented the phonograph."],
+  ["Who achieved the first powered, controlled airplane flight in 1903?", "The Wright Brothers", "Where did the Wright Brothers make their first flight?", "Kitty Hawk, North Carolina", "The first flight lasted 12 seconds and covered 37 m (120 ft)."],
+  ["Who created the World Wide Web?", "Tim Berners-Lee", "Where was Berners-Lee working when he invented the Web (1989)?", "CERN", "He chose not to patent it, so anyone could use it for free."],
+  ["Who improved the steam engine that powered the Industrial Revolution?","James Watt","What unit of power is named after James Watt?","The watt"],
+  ["Who developed the first fully electronic television system?","Philo Farnsworth"],
+  ["Who is credited with inventing the radio?","Guglielmo Marconi"],
+  ["Who co-invented the telegraph and its famous code?","Samuel Morse"],
+  ["Who invented the cotton gin (1793)?","Eli Whitney"],
+  ["Who built the first practical gasoline-powered automobile (1885–86)?", "Karl Benz", "Who popularized the moving assembly line in 1913?", "Henry Ford", "His name lives on in Mercedes-Benz."],
+  ["Which device, invented at Bell Labs in 1947, underpins all modern electronics?", "The transistor", "A modern smartphone chip contains billions of transistors."]
+],
 
-["Physics","What force attracts objects with mass toward each other?","Gravity"],
-["Physics","What is the measure of disorder in a system, key to thermodynamics?","Entropy"],
-["Physics","What are the three laws describing motion and forces called?","Newton's Laws of Motion"],
-["Physics","What is the interaction between electricity and magnetic fields called?","Electromagnetism"],
-["Physics","What is the fastest known speed in the universe (≈300,000 km/s)?","Speed of Light"],
-["Physics","Which Einstein theory explains gravity, space, and time?","Relativity"],
-["Physics","Which branch of physics governs particle behavior at atomic scales?","Quantum Mechanics"],
-["Physics","What law states energy cannot be created or destroyed, only transformed?","Conservation of Energy"],
-["Physics","What is the product of mass and velocity, conserved in collisions?","Momentum"],
-["Physics","What force resists motion between two surfaces?","Friction"],
-["Physics","What describes light and matter behaving as both waves and particles?","Wave–Particle Duality"],
-["Physics","What is the splitting of atoms to release large amounts of energy called?","Nuclear Fission"],
+"Major Empires": [
+  ["Which empire was one of the largest in ancient history, centered on the Mediterranean?", "Roman Empire", "In what year did the Western Roman Empire fall?", "AD 476", "The Eastern half lasted nearly another 1,000 years as the Byzantine Empire."],
+  ["Which was the largest contiguous land empire in history?","Mongol Empire","Who founded the Mongol Empire?","Genghis Khan"],
+  ["Which was the largest empire in history by territory?", "British Empire", "The British Empire was called the empire on which the ___ never sets.", "Sun", "At its peak around 1920, it ruled about a quarter of the world's land and population."],
+  ["Which empire controlled Constantinople for centuries?", "Ottoman Empire", "In what year did the Ottomans capture Constantinople?", "1453", "It lasted over 600 years and ended after WWI, when modern Turkey was founded."],
+  ["Which was one of the earliest large world empires, in the Middle East?","Persian Empire","Who founded the Persian (Achaemenid) Empire?","Cyrus the Great"],
+  ["Which empire became a major colonial power after the Age of Exploration?","Spanish Empire","Which empire ruled the Philippines for over 300 years?","Spanish Empire"],
+  ["Which empire's dynasties shaped East Asian civilization for millennia?","Chinese Empire","What was China's last imperial dynasty?","Qing dynasty (ended 1912)"],
+  ["What was the eastern continuation of the Roman Empire called?", "Byzantine Empire", "Its capital, Constantinople, is today's Istanbul."],
+  ["Which empire did Voltaire mock as 'neither holy, nor Roman, nor an empire'?","Holy Roman Empire"],
+  ["Which empire ruled most of India from the 1500s to the 1700s?","Mughal Empire"],
+  ["Which West African empire was ruled by the fabulously rich Mansa Musa?", "Mali Empire", "He's often called the richest person in history."],
+  ["What was the largest empire in pre-Columbian America?","Inca Empire"]
+],
 
-["Biology","What molecule carries genetic instructions in living organisms?","DNA"],
-["Biology","What is the change in species over time through natural selection called?","Evolution"],
-["Biology","What is Darwin's mechanism for evolution called?","Natural Selection"],
-["Biology","What theory states all living organisms are made of cells?","Cell Theory"],
-["Biology","What process do plants use to convert sunlight into chemical energy?","Photosynthesis"],
-["Biology","What process do cells use to convert glucose into usable energy (ATP)?","Cellular Respiration"],
-["Biology","What is a community of organisms interacting with their environment called?","Ecosystem"],
-["Biology","What is a change in a DNA sequence called?","Mutation"],
-["Biology","What is the body's defense system against pathogens and disease called?","Immune System"],
-["Biology","What structures contain DNA inside cells?","Chromosomes"],
-["Biology","What is cell division producing identical daughter cells called?","Mitosis"],
-["Biology","What term describes the variety of life in ecosystems or across Earth?","Biodiversity"],
+"Famous Explorers": [
+  ["Who reached the Americas in 1492?", "Christopher Columbus", "Which monarchs sponsored Columbus's voyage?", "Ferdinand and Isabella of Spain", "What were Columbus's three ships?", "Niña, Pinta, Santa María", "He was Italian (from Genoa), sailing for Spain, and believed he had reached Asia."],
+  ["Who traveled the Silk Road to China and documented the journey?","Marco Polo","Which Mongol ruler did Marco Polo serve?","Kublai Khan"],
+  ["Who led the first expedition to circumnavigate the Earth?","Ferdinand Magellan","Where was Magellan killed in 1521?","Mactan, Philippines","Juan Sebastián Elcano completed the voyage after Magellan's death."],
+  ["Who found the first sea route from Europe to India?","Vasco da Gama","Which southern African cape did da Gama sail around?","Cape of Good Hope"],
+  ["Which British explorer charted Australia and the Pacific islands?","James Cook"],
+  ["Who conquered the Aztec Empire in Mexico?","Hernán Cortés","Which Aztec emperor did Cortés meet?","Moctezuma II"],
+  ["Who conquered the Inca Empire in Peru?","Francisco Pizarro","Which Inca emperor did Pizarro capture?","Atahualpa"],
+  ["Who explored the Louisiana Purchase in 1804–06?","Lewis and Clark"],
+  ["Who first reached the South Pole (1911)?", "Roald Amundsen", "He beat Britain's Robert Falcon Scott, whose team died on the return trip."],
+  ["Who was the first person to walk on the Moon (1969)?", "Neil Armstrong", "His first words: 'That's one small step for man, one giant leap for mankind.'"],
+  ["Which Ming admiral led huge treasure fleets across the Indian Ocean in the 1400s?","Zheng He"],
+  ["Which Moroccan traveler journeyed about 120,000 km across the 1300s world?","Ibn Battuta"],
+  ["Which Norse explorer reached North America around AD 1000?", "Leif Erikson", "He arrived nearly 500 years before Columbus, in today's Newfoundland, Canada."]
+],
 
-["Chemistry","What is the smallest unit of an element that retains its chemical properties?","Atom"],
-["Chemistry","What chart organizes elements by atomic number?","Periodic Table"],
-["Chemistry","What do we call two or more atoms chemically bonded together?","Molecule"],
-["Chemistry","What is the process where substances transform into new substances called?","Chemical Reaction"],
-["Chemistry","What scale measures acidity or alkalinity, from 0–14?","pH Scale"],
-["Chemistry","What kind of bond involves atoms sharing electrons?","Covalent Bond"],
-["Chemistry","What kind of bond forms from the transfer of electrons between atoms?","Ionic Bond"],
-["Chemistry","What substance speeds up a chemical reaction without being consumed?","Catalyst"],
-["Chemistry","What is the emission of energy from unstable atomic nuclei called?","Radioactivity"],
-["Chemistry","What is the number of particles in a mole (6.022×10²³) called?","Avogadro's Number"],
-["Chemistry","What is the loss of electrons in a chemical reaction called?","Oxidation"],
-["Chemistry","What law states element properties repeat periodically by atomic number?","Periodic Law"],
+"Major Rivers": [
+  ["What is the longest river in the world?","Nile River","Into which sea does the Nile flow?","Mediterranean Sea","The White and Blue Nile meet at Khartoum, Sudan."],
+  ["What is the largest river by volume?", "Amazon River", "Into which ocean does the Amazon empty?", "Atlantic Ocean", "It carries more water than the next seven largest rivers combined."],
+  ["What is the longest river in Asia?","Yangtze River","What river is called China's 'Mother River'?","Yellow River (Huang He)"],
+  ["Which major river runs through the central United States?", "Mississippi River", "Which city sits near the mouth of the Mississippi?", "New Orleans", "With the Missouri River, it forms one of the world's longest river systems."],
+  ["Which river flows through Central and Eastern Europe?","Danube River","How many capital cities does the Danube flow through?","Four (Vienna, Bratislava, Budapest, Belgrade)"],
+  ["Which river is sacred in Hinduism?","Ganges River","Which holy city on the Ganges is a major pilgrimage site?","Varanasi"],
+  ["Which Southeast Asian river runs from China to Vietnam?","Mekong River"],
+  ["What is Europe's longest river?","Volga River"],
+  ["What is the world's deepest river?","Congo River"],
+  ["Which river flows through London?", "Thames", "Which river flows through Paris?", "Seine", "Which river flows through Rome?", "Tiber", "London was founded by the Romans, who called it Londinium."]
+],
 
-["Astronomy","What theory describes the origin of the universe?","Big Bang"],
-["Astronomy","What region of space has gravity so strong that light cannot escape?","Black Hole"],
-["Astronomy","What is the distance light travels in one year called?","Light Year"],
-["Astronomy","What is the explosive death of a massive star called?","Supernova"],
-["Astronomy","What is a massive system of stars, gas, and dark matter called?","Galaxy"],
-["Astronomy","What galaxy contains our solar system?","Milky Way"],
-["Astronomy","What is light being stretched as objects move away — evidence for universal expansion — called?","Red Shift"],
-["Astronomy","What is a planet orbiting a star outside our solar system called?","Exoplanet"],
-["Astronomy","What is a large cloud of gas and dust in space called?","Nebula"],
-["Astronomy","What is a rapidly spinning neutron star that emits radiation beams called?","Pulsar"],
-["Astronomy","What invisible matter influences galaxy motion?","Dark Matter"],
-["Astronomy","What is the boundary around a black hole where escape becomes impossible called?","Event Horizon"],
+"Major Deserts": [
+  ["What is the largest hot desert in the world?", "Sahara Desert", "The Sahara is roughly the size of which country?", "The United States", "Only about a quarter of it is sand dunes; most is rocky plateau."],
+  ["Which desert covers most of the Arabian Peninsula?","Arabian Desert"],
+  ["Which cold desert lies in northern China and Mongolia?","Gobi Desert","What famous fossils were found in the Gobi in the 1920s?","Dinosaur eggs"],
+  ["Which semi-arid desert lies in southern Africa?","Kalahari Desert"],
+  ["Which desert lies in California and Nevada?","Mojave Desert","Which Mojave valley holds the hottest temperature ever recorded?","Death Valley (134°F)"],
+  ["What is the driest nonpolar desert in the world?", "Atacama Desert", "In which country is the Atacama?", "Chile", "Some weather stations there have never recorded rain."],
+  ["What is the largest desert overall?", "Antarctic Desert", "What is the second-largest desert overall?", "Arctic Desert", "A desert is defined by low precipitation, not heat, so Antarctica counts."],
+  ["Which desert is home to the saguaro cactus?","Sonoran Desert"],
+  ["Which desert lies on the India–Pakistan border?","Thar Desert"],
+  ["What is Australia's largest desert?","Great Victoria Desert"]
+],
 
-["Scientific Discoveries","Who explained gravitational attraction between objects?","Isaac Newton"],
-["Scientific Discoveries","Whose theory redefined space, time, and gravity?","Albert Einstein"],
-["Scientific Discoveries","Who explained biological evolution by natural selection?","Charles Darwin"],
-["Scientific Discoveries","Who showed that microbes cause disease (germ theory)?","Louis Pasteur"],
-["Scientific Discoveries","Who discovered the first antibiotic, penicillin?","Alexander Fleming"],
-["Scientific Discoveries","Who discovered the double helix structure of DNA?","Watson and Crick"],
-["Scientific Discoveries","Who proposed that Earth orbits the Sun (heliocentrism)?","Copernicus"],
-["Scientific Discoveries","Who established the principles governing motion and force?","Newton's Laws of Motion"],
-["Scientific Discoveries","Whose research uncovered radioactive elements?","Marie Curie"],
-["Scientific Discoveries","Who conducted famous experiments with electrical charge?","Benjamin Franklin"],
-["Scientific Discoveries","Who organized the chemical elements into the periodic table?","Dmitri Mendeleev"],
-["Scientific Discoveries","Who developed the first smallpox vaccine?","Edward Jenner"],
+"Famous Scientists": [
+  ["Who formulated the laws of motion and universal gravity?", "Isaac Newton", "Which branch of mathematics did Newton co-invent?", "Calculus (with Leibniz)", "The story of the falling apple inspiring his ideas on gravity comes from Newton himself."],
+  ["Who developed the theory of relativity (E=mc²)?","Albert Einstein","What did Einstein win the 1921 Nobel Prize for?","The photoelectric effect (not relativity)"],
+  ["Who improved the telescope and supported heliocentrism?", "Galileo Galilei", "What did Galileo discover orbiting Jupiter?", "Its four largest moons", "The Catholic Church put him on trial, and he spent his last years under house arrest."],
+  ["Who proposed evolution by natural selection?","Charles Darwin","Which islands inspired Darwin's theory?","Galápagos Islands","He sailed there aboard HMS Beagle."],
+  ["Who did pioneering research on radioactivity?","Marie Curie","Which two elements did Marie Curie discover?","Polonium and radium","She was the first person to win Nobel Prizes in two sciences."],
+  ["Who developed alternating current (AC) electricity systems?", "Nikola Tesla", "Who was Tesla's rival in the 'War of the Currents'?", "Thomas Edison", "AC is still how power reaches nearly every home today. Tesla Inc. is named after him."],
+  ["Who developed germ theory and pasteurization?","Louis Pasteur"],
+  ["Who studied black holes while living with ALS?","Stephen Hawking","What radiation, predicted by Hawking, do black holes emit?","Hawking radiation"],
+  ["Who shouted 'Eureka!' after discovering buoyancy?","Archimedes"],
+  ["Who cracked the Enigma code and founded computer science?", "Alan Turing", "His codebreaking is credited with shortening WWII by years."],
+  ["Who is considered the first computer programmer?", "Ada Lovelace", "She was the daughter of the poet Lord Byron."],
+  ["Who directed the Manhattan Project's Los Alamos lab?", "J. Robert Oppenheimer", "He's known as the 'father of the atomic bomb.'"]
+],
 
-["Laws & Equations","What equation expresses mass–energy equivalence from relativity?","E = mc²"],
-["Laws & Equations","What law states gravity attracts objects with mass?","Newton's Law of Universal Gravitation"],
-["Laws & Equations","What is the Law of Inertia also known as?","Newton's First Law"],
-["Laws & Equations","What equation states force equals mass times acceleration?","F = ma (Newton's Second Law)"],
-["Laws & Equations","What law states every action has an equal and opposite reaction?","Newton's Third Law"],
-["Laws & Equations","What law relates voltage, current, and resistance as V = IR?","Ohm's Law"],
-["Laws & Equations","What law states gas pressure is inversely proportional to volume?","Boyle's Law"],
-["Laws & Equations","What law states gas volume increases with temperature?","Charles's Law"],
-["Laws & Equations","What equation relates pressure, volume, temperature, and gas quantity — PV = nRT?","Ideal Gas Law"],
-["Laws & Equations","What fundamental laws govern energy and heat transfer?","Laws of Thermodynamics"],
-["Laws & Equations","What law states energy cannot be created or destroyed?","Conservation of Energy"],
-["Laws & Equations","What quantum mechanics equation describes particle behavior?","Schrödinger Equation"],
-["Laws & Equations","What law describes the electric force between charged particles?","Coulomb's Law"],
-["Laws & Equations","What laws describe planets orbiting the Sun in elliptical paths?","Kepler's Laws of Planetary Motion"],
-["Laws & Equations","What law states galaxies move away faster as their distance increases?","Hubble's Law"],
+"Physics": [
+  ["What force attracts objects with mass toward each other?","Gravity","What is Earth's gravitational acceleration?","About 9.8 m/s²"],
+  ["What is the measure of disorder in a system?","Entropy","Which law says the entropy of an isolated system never decreases?","Second Law of Thermodynamics"],
+  ["What are the three laws describing motion and forces called?","Newton's Laws of Motion","What is the SI unit of force?","Newton (N)"],
+  ["What is the interaction between electricity and magnetism called?","Electromagnetism","Which four equations unify electricity and magnetism?","Maxwell's equations"],
+  ["What is the fastest known speed in the universe (≈300,000 km/s)?", "Speed of light", "How long does sunlight take to reach Earth?", "About 8 minutes 20 seconds", "Light could circle Earth about 7.5 times in one second."],
+  ["Which Einstein theory explains gravity, space and time?", "Relativity", "What is time dilation?", "Time passing slower at high speed or in strong gravity", "GPS satellites must correct for relativity, or locations would drift by kilometers each day."],
+  ["Which branch of physics governs particles at atomic scales?","Quantum mechanics","Which principle says you can't know a particle's exact position and momentum at once?","Heisenberg Uncertainty Principle"],
+  ["Which law says energy cannot be created or destroyed, only transformed?","Conservation of Energy","What is the SI unit of energy?","Joule"],
+  ["What is the product of mass and velocity, conserved in collisions?","Momentum","What is the formula for momentum?","p = mv"],
+  ["What force resists motion between two surfaces?","Friction"],
+  ["What describes light and matter acting as both waves and particles?","Wave–particle duality","What is a particle of light called?","Photon"],
+  ["What is splitting atoms to release energy called?", "Nuclear fission", "What process powers the Sun by combining atoms?", "Nuclear fusion", "Fully splitting 1 kg of uranium-235 releases about as much energy as burning 3,000 tons of coal."],
+  ["What is absolute zero?","0 Kelvin (−273.15°C), the lowest possible temperature"],
+  ["What are the four fundamental forces?","Gravity, electromagnetism, strong nuclear, weak nuclear"]
+],
 
-["World Capitals","What is the capital of Italy?","Rome"],
-["World Capitals","What is the capital of Germany?","Berlin"],
-["World Capitals","What is the capital of Spain?","Madrid"],
-["World Capitals","What is the capital of China?","Beijing"],
-["World Capitals","What is the capital of Japan?","Tokyo"],
-["World Capitals","What is the capital of South Korea?","Seoul"],
-["World Capitals","What is the capital of India?","New Delhi"],
-["World Capitals","What is the capital of Egypt?","Cairo"],
-["World Capitals","What is the capital of Turkey?","Ankara"],
-["World Capitals","What is the capital of Australia?","Canberra"],
-["World Capitals","What is the capital of Canada?","Ottawa"],
-["World Capitals","What is the capital of Brazil?","Brasília"],
-["World Capitals","What is the capital of Mexico?","Mexico City"],
-["World Capitals","What is the capital of Argentina?","Buenos Aires"],
-["World Capitals","What is the capital of South Africa (administrative)?","Pretoria"],
-["World Capitals","What is the capital of Thailand?","Bangkok"]
-];
+"Biology": [
+  ["What molecule carries genetic instructions in living organisms?", "DNA", "What does DNA stand for?", "Deoxyribonucleic acid", "What are DNA's four bases?", "Adenine, thymine, guanine, cytosine", "Humans share about 99.9% of their DNA with each other."],
+  ["What is the change in species over time called?","Evolution"],
+  ["What is Darwin's mechanism for evolution called?","Natural selection","Who coined the phrase 'survival of the fittest'?","Herbert Spencer"],
+  ["Which theory states all living organisms are made of cells?", "Cell theory", "What is called the 'powerhouse of the cell'?", "Mitochondria", "The human body has roughly 30 trillion cells."],
+  ["What process do plants use to turn sunlight into chemical energy?", "Photosynthesis", "What pigment makes plants green?", "Chlorophyll", "It produces most of the oxygen we breathe."],
+  ["What process do cells use to turn glucose into usable energy?","Cellular respiration","What molecule is the cell's energy currency?","ATP"],
+  ["What is a community of organisms interacting with their environment called?","Ecosystem"],
+  ["What is a change in a DNA sequence called?","Mutation"],
+  ["What is the body's defense system against disease called?","Immune system","Which white blood cells make antibodies?","B cells"],
+  ["What structures inside cells contain DNA?","Chromosomes","How many chromosomes do humans have?","46 (23 pairs)"],
+  ["What is cell division producing identical daughter cells called?","Mitosis","What cell division produces sex cells?","Meiosis"],
+  ["What term describes the variety of life on Earth?","Biodiversity"],
+  ["What is the largest organ of the human body?", "Skin", "The largest internal organ is the liver."],
+  ["What is the order of biological classification?","Domain, Kingdom, Phylum, Class, Order, Family, Genus, Species"],
+  ["Which organelle contains a cell's DNA?","Nucleus"]
+],
 
-const QUESTIONS = RAW.map((r,i)=>({id:i, cat:r[0], q:r[1], a:r[2]}));
-const CATEGORIES = [...new Set(QUESTIONS.map(q=>q.cat))];
-const PALETTE = ["#e8a33d","#4fb286","#c15b5b","#6c8fc7","#b98bd1","#d4c05e","#5fafaf","#d17a9e","#8fa85e","#c98a4b","#7ea0e0","#e0a8c8"];
-const catColor = {};
-CATEGORIES.forEach((c,i)=>catColor[c]=PALETTE[i%PALETTE.length]);
+"Chemistry": [
+  ["What is the smallest unit of an element that keeps its properties?","Atom","What are the three main subatomic particles?","Protons, neutrons, electrons"],
+  ["What chart organizes elements by atomic number?", "Periodic table", "Who created the periodic table?", "Dmitri Mendeleev", "There are 118 known elements."],
+  ["What are two or more atoms chemically bonded together called?","Molecule"],
+  ["What is it called when substances transform into new substances?","Chemical reaction"],
+  ["What scale measures acidity or alkalinity from 0 to 14?", "pH scale", "What is the pH of pure water?", "7 (neutral)", "Below 7 is acidic (like lemon juice), above 7 is basic (like soap)."],
+  ["What kind of bond involves atoms sharing electrons?","Covalent bond"],
+  ["What kind of bond forms from transferring electrons between atoms?","Ionic bond","What kind of bond holds table salt (NaCl) together?","Ionic bond"],
+  ["What substance speeds up a reaction without being consumed?","Catalyst","What are biological catalysts called?","Enzymes"],
+  ["What is the emission of energy from unstable atomic nuclei called?","Radioactivity"],
+  ["What is the number of particles in a mole (6.022×10²³) called?","Avogadro's number"],
+  ["What is the loss of electrons in a chemical reaction called?","Oxidation","What mnemonic helps you remember oxidation and reduction?","OIL RIG (Oxidation Is Loss, Reduction Is Gain)"],
+  ["What law says element properties repeat periodically by atomic number?","Periodic law"],
+  ["What is the most abundant element in the universe?", "Hydrogen", "What is the most abundant gas in Earth's atmosphere?", "Nitrogen (~78%)", "Hydrogen makes up about three-quarters of all normal matter."],
+  ["What is the chemical symbol for gold?", "Au", "Which element has the symbol Fe?", "Iron", "Au comes from the Latin word for gold, aurum."],
+  ["What are noble gases known for?","Being very unreactive (full outer electron shells)"]
+],
 
-/* ===================== STATE ===================== */
-let state = {
-  screen:'start',        // start | quiz | end
-  selectedCats: new Set(CATEGORIES),
-  count: 20,
-  timerDur: 15,           // seconds, 0 = off
-  session: [],
-  idx: 0,
-  phase: 'q',             // q | a
-  remaining: 0,
-  paused: false,
-  timerId: null,
-  stats: {},              // cat -> {correct,total}
-  scoreCorrect: 0,
-  scoreSeen: 0,
-  missedIds: new Set()
+"Astronomy": [
+  ["What theory describes the origin of the universe?", "Big Bang", "About how old is the universe?", "About 13.8 billion years", "The name was coined by a scientist who doubted the theory."],
+  ["What region of space has gravity so strong that light can't escape?","Black hole","What is the boundary around a black hole beyond which escape is impossible?","Event horizon"],
+  ["What is the distance light travels in one year called?","Light-year","What is the nearest star to the Sun?","Proxima Centauri (~4.2 light-years)"],
+  ["What is the explosive death of a massive star called?","Supernova"],
+  ["What is a massive system of stars, gas and dark matter called?","Galaxy"],
+  ["Which galaxy contains our solar system?", "Milky Way", "What is the nearest large galaxy to the Milky Way?", "Andromeda", "It holds an estimated 100 to 400 billion stars."],
+  ["What is light stretched as objects move away — evidence for expansion — called?","Redshift"],
+  ["What is a planet orbiting a star outside our solar system called?","Exoplanet"],
+  ["What is a large cloud of gas and dust in space called?","Nebula"],
+  ["What is a rapidly spinning neutron star that emits radiation beams called?","Pulsar"],
+  ["What invisible matter influences how galaxies move?","Dark matter","What mysterious force is accelerating the universe's expansion?","Dark energy"],
+  ["What is the largest planet in our solar system?", "Jupiter", "Which planet is famous for its prominent rings?", "Saturn", "More than 1,300 Earths could fit inside it."],
+  ["What is the hottest planet in our solar system?", "Venus", "It's hotter than Mercury, even though Mercury is closer to the Sun, because its thick atmosphere traps heat."],
+  ["What are the planets in order from the Sun?","Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune","What was Pluto reclassified as in 2006?","A dwarf planet"],
+  ["Which infrared space telescope launched in 2021?", "James Webb Space Telescope", "It's the successor to the Hubble Space Telescope."]
+],
+
+"Scientific Discoveries": [
+  ["Who discovered the first antibiotic, penicillin?", "Alexander Fleming", "In what year was penicillin discovered?", "1928", "He found it by accident when mold killed bacteria in a dish he'd left out."],
+  ["Who discovered the double-helix structure of DNA?","Watson and Crick","Whose X-ray image 'Photo 51' was key to discovering DNA's structure?","Rosalind Franklin"],
+  ["Who proposed that Earth orbits the Sun?", "Copernicus", "What is the Sun-centered model of the solar system called?", "Heliocentric model", "He was Polish and published his theory in 1543, the year he died."],
+  ["Who did famous experiments with electrical charge using a kite?","Benjamin Franklin","What did Benjamin Franklin invent to protect buildings from lightning?","The lightning rod"],
+  ["Who organized the elements into the periodic table?","Dmitri Mendeleev","Why was Mendeleev's table so impressive?","He left gaps that correctly predicted undiscovered elements"],
+  ["Who developed the first smallpox vaccine?","Edward Jenner","Which milder disease did Jenner use to immunize against smallpox?","Cowpox"],
+  ["Who showed that microbes cause disease?","Louis Pasteur"],
+  ["Who discovered the laws of heredity using pea plants?", "Gregor Mendel", "He was a monk, and his work was ignored until after his death. He's now called the father of genetics."],
+  ["Who showed that the universe is expanding?","Edwin Hubble"],
+  ["Who discovered the atomic nucleus?","Ernest Rutherford"],
+  ["Who discovered X-rays (1895)?","Wilhelm Röntgen"],
+  ["Who described the circulation of blood (1628)?","William Harvey"]
+],
+
+"Laws & Equations": [
+  ["What equation expresses mass–energy equivalence?", "E = mc²", "What does the c in E = mc² stand for?", "The speed of light", "It means a tiny amount of mass holds an enormous amount of energy, the principle behind nuclear power."],
+  ["What law states that gravity attracts all objects with mass?","Newton's Law of Universal Gravitation"],
+  ["What is the Law of Inertia also known as?","Newton's First Law","What does Newton's First Law say?","An object stays at rest or in motion unless acted on by a force"],
+  ["What equation states force equals mass times acceleration?","F = ma (Newton's Second Law)"],
+  ["What law states every action has an equal and opposite reaction?","Newton's Third Law"],
+  ["What law relates voltage, current and resistance?","Ohm's Law","What is the formula for Ohm's Law?","V = IR"],
+  ["What law states gas pressure is inversely proportional to volume?","Boyle's Law"],
+  ["What law states gas volume increases with temperature?","Charles's Law"],
+  ["What equation relates pressure, volume, temperature and amount of gas (PV = nRT)?","Ideal Gas Law"],
+  ["What laws govern energy and heat transfer?","Laws of Thermodynamics","How many laws of thermodynamics are there?","Four (zeroth through third)"],
+  ["What quantum mechanics equation describes how particles' wave functions evolve?","Schrödinger Equation"],
+  ["What law describes the electric force between charged particles?","Coulomb's Law"],
+  ["What laws describe planets moving in elliptical orbits?","Kepler's Laws of Planetary Motion","According to Kepler's First Law, what shape are planetary orbits?","Ellipses"],
+  ["What law states that galaxies recede faster the farther away they are?","Hubble's Law"],
+  ["What is the Pythagorean theorem?", "a² + b² = c²", "It applies to right triangles; c is the longest side, the hypotenuse."],
+  ["What principle says the buoyant force equals the weight of fluid displaced?","Archimedes' principle"],
+  ["What law says a spring's force is proportional to how far it's stretched (F = kx)?","Hooke's Law"]
+],
+
+"World Capitals": [
+  ["What is the capital of Italy?","Rome","Rome is the capital of which country?","Italy"],
+  ["What is the capital of Germany?","Berlin","Berlin is the capital of which country?","Germany"],
+  ["What is the capital of Spain?","Madrid","Madrid is the capital of which country?","Spain"],
+  ["What is the capital of France?","Paris","Paris is the capital of which country?","France"],
+  ["What is the capital of Portugal?","Lisbon","Lisbon is the capital of which country?","Portugal"],
+  ["What is the capital of Switzerland?","Bern","Bern is the capital of which country?","Switzerland","Not Zurich or Geneva."],
+  ["What is the capital of Russia?","Moscow","Moscow is the capital of which country?","Russia"],
+  ["What is the capital of China?","Beijing","Beijing is the capital of which country?","China"],
+  ["What is the capital of Japan?", "Tokyo", "Tokyo is the capital of which country?", "Japan", "Tokyo became the capital in 1868; before that, the emperor lived in Kyoto."],
+  ["What is the capital of South Korea?","Seoul","Seoul is the capital of which country?","South Korea"],
+  ["What is the capital of India?", "New Delhi", "New Delhi is the capital of which country?", "India", "India is the world's most populous country."],
+  ["What is the capital of Pakistan?","Islamabad","Islamabad is the capital of which country?","Pakistan","Not Karachi."],
+  ["What is the capital of the Philippines?","Manila","Manila is the capital of which country?","The Philippines"],
+  ["What is the capital of Vietnam?","Hanoi","Hanoi is the capital of which country?","Vietnam","Not Ho Chi Minh City."],
+  ["What is the capital of Thailand?","Bangkok","Bangkok is the capital of which country?","Thailand"],
+  ["What is the capital of Indonesia?","Jakarta","Jakarta is the capital of which country?","Indonesia","A new capital, Nusantara, is being built on Borneo."],
+  ["What is the capital of Myanmar?","Naypyidaw","Naypyidaw is the capital of which country?","Myanmar","Not Yangon."],
+  ["What is the capital of Kazakhstan?","Astana","Astana is the capital of which country?","Kazakhstan"],
+  ["What is the capital of Turkey?","Ankara","Ankara is the capital of which country?","Turkey","Not Istanbul."],
+  ["What is the capital of Saudi Arabia?","Riyadh","Riyadh is the capital of which country?","Saudi Arabia"],
+  ["What is the capital of Egypt?","Cairo","Cairo is the capital of which country?","Egypt"],
+  ["What is the capital of Morocco?","Rabat","Rabat is the capital of which country?","Morocco","Not Casablanca or Marrakech."],
+  ["What is the capital of Nigeria?","Abuja","Abuja is the capital of which country?","Nigeria","Not Lagos."],
+  ["What is the capital of Kenya?","Nairobi","Nairobi is the capital of which country?","Kenya"],
+  ["What is the administrative capital of South Africa?","Pretoria","Pretoria is the capital of which country?","South Africa","South Africa has three capitals: Pretoria (executive), Cape Town (legislative), Bloemfontein (judicial)."],
+  ["What is the capital of Australia?","Canberra","Canberra is the capital of which country?","Australia","Not Sydney."],
+  ["What is the capital of New Zealand?","Wellington","Wellington is the capital of which country?","New Zealand","Not Auckland."],
+  ["What is the capital of Canada?", "Ottawa", "Ottawa is the capital of which country?", "Canada", "Many people guess Toronto, the largest city."],
+  ["What is the capital of Mexico?","Mexico City","Mexico City is the capital of which country?","Mexico"],
+  ["What is the capital of Guatemala?","Guatemala City","Guatemala City is the capital of which country?","Guatemala"],
+  ["What is the capital of Colombia?","Bogotá","Bogotá is the capital of which country?","Colombia"],
+  ["What is the capital of Peru?","Lima","Lima is the capital of which country?","Peru"],
+  ["What is the capital of Chile?","Santiago","Santiago is the capital of which country?","Chile"],
+  ["What is the capital of Brazil?","Brasília","Brasília is the capital of which country?","Brazil","Not Rio de Janeiro."],
+  ["What is the capital of Argentina?","Buenos Aires","Buenos Aires is the capital of which country?","Argentina"],
+  ["What is Bolivia's constitutional capital?", "Sucre", "Which Bolivian city is the seat of government?", "La Paz", "La Paz, at about 3,600 m, is the highest seat of government in the world."]
+]
+}
 };
+/* ====================== END OF QUESTION BANK ====================== */
+
+
+/* ============================ ENGINE ============================ */
+const PALETTE = ["#e8a33d","#4fb286","#c15b5b","#6c8fc7","#b98bd1","#d4c05e","#5fafaf","#d17a9e","#8fa85e","#c98a4b","#7ea0e0","#e0a8c8"];
+const LS_PROG = 'trivia_master_progress_v1', LS_SET = 'trivia_master_settings_v1', LS_REM = 'trivia_master_removed_v1', LS_IMG = 'trivia_master_img_v1';
+const lsGet = (k,d)=>{ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } };
+const lsSet = (k,v)=>{ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function hash(s){ let h=5381; for(let i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))|0; return (h>>>0).toString(36); }
+function shuffle(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* Build facts */
+const ALL_FACTS = [], CATS = [], DECKS = Object.keys(BANK), catColor = {};
+DECKS.forEach(deck=>{
+  Object.entries(BANK[deck]).forEach(([cat,list])=>{
+    catColor[cat] = PALETTE[CATS.length % PALETTE.length];
+    CATS.push({deck,cat});
+    list.forEach(arr=>{
+      const vars=[]; for(let i=0;i+1<arr.length;i+=2) vars.push({q:arr[i], a:arr[i+1]});
+      ALL_FACTS.push({ id:hash(deck+'|'+cat+'|'+arr[0]), deck, cat, vars, note: arr.length%2 ? arr[arr.length-1] : '' });
+    });
+  });
+});
+let REMOVED = new Set(lsGet(LS_REM, []));
+let FACTS = [];
+const applyRemoved = ()=>{ FACTS = ALL_FACTS.filter(f=>!REMOVED.has(f.id)); };
+applyRemoved();
+const totalAngles = ()=> FACTS.reduce((n,f)=>n+f.vars.length,0);
+function removeFact(f){ REMOVED.add(f.id); lsSet(LS_REM,[...REMOVED]); applyRemoved(); }
+function restoreFact(f){ REMOVED.delete(f.id); lsSet(LS_REM,[...REMOVED]); applyRemoved(); }
+function toast(msg, actionLabel, action){
+  let t=document.getElementById('toast'); if(!t){ t=document.createElement('div'); t.id='toast'; document.body.appendChild(t); }
+  t.innerHTML = esc(msg) + (actionLabel ? ` <button id="toastAct">${esc(actionLabel)}</button>` : '');
+  t.className='show'; clearTimeout(toast._t); toast._t=setTimeout(()=>t.className='',4500);
+  const b=document.getElementById('toastAct'); if(b) b.onclick=()=>{ t.className=''; action(); };
+}
+
+/* Progress: per fact {b: box 0-4, s: times seen, r: times right, l: last variant shown} */
+let PROG = lsGet(LS_PROG, {});
+const P = id => PROG[id] || {b:0,s:0,r:0,l:-1};
+const MASTER_BOX = 3;
+function record(f, vi, ok){
+  const p = {...P(f.id)};
+  p.s++; if(ok){ p.r++; p.b=Math.min(4,p.b+1); } else { p.b=0; }
+  p.l = vi; PROG[f.id] = p; lsSet(LS_PROG, PROG);
+}
+const isMastered = f => P(f.id).b >= MASTER_BOX;
+
+/* Settings */
+const saved = lsGet(LS_SET, {});
+let state = {
+  screen:'start',
+  sel: new Set((saved.sel||CATS.map(c=>c.cat)).filter(c=>catColor[c])),
+  count: saved.count || 20, timer: saved.timer ?? 15, mode: saved.mode || 'smart', fmt: saved.fmt || 'mix',
+  session:[], idx:0, phase:'q', remaining:0, paused:false, timerId:null,
+  stats:{}, correct:0, seen:0, missed:[]
+};
+const saveSettings = ()=> lsSet(LS_SET, {sel:[...state.sel], count:state.count, timer:state.timer, mode:state.mode, fmt:state.fmt});
 
 const el = document.getElementById('content');
-const filmstripEl = document.getElementById('filmstrip');
+const setAccent = c => document.documentElement.style.setProperty('--accent', c);
 
-function setAccent(color){
-  document.documentElement.style.setProperty('--accent', color);
-}
-
-function shuffle(arr){
-  const a = arr.slice();
-  for(let i=a.length-1;i>0;i--){
-    const j = Math.floor(Math.random()*(i+1));
-    [a[i],a[j]]=[a[j],a[i]];
+/* ---------- Multiple-choice distractors ---------- */
+const norm = s => s.toLowerCase().replace(/\(.*?\)/g,'').replace(/[^a-z0-9]/g,'');
+const YEAR_RE = /^(c\.\s*)?(AD\s*)?\d{3,4}(\s*(BC|AD))?$/;
+const kind = a => YEAR_RE.test(a.trim()) ? 'year' : (/^\d/.test(a.trim()) ? 'num' : 'text');
+function distractors(f, vi){
+  const ans = f.vars[vi].a, k = kind(ans), seen = new Set([norm(ans)]), out=[];
+  if(k==='year'){
+    const m = ans.match(/\d{3,4}/), y = +m[0];
+    for(const d of shuffle([-12,-8,-5,-3,-2,-1,1,2,3,5,8,12])){
+      const s = ans.replace(m[0], String(y+d));
+      if(!seen.has(norm(s))){ seen.add(norm(s)); out.push(s); }
+      if(out.length===3) break;
+    }
+    return out;
   }
-  return a;
+  // "Shape" of a question: who / where / when / what-ish — so a 'Who' question gets people as wrong options
+  const stem = q => { const w=q.toLowerCase().replace(/[^a-z ]/g,'').split(' ');
+    if(w[0]==='who'||w[0]==='whose') return 'who';
+    if(w[0]==='where'||(w[0]==='in'&&w[1]==='which')||(w[0]==='in'&&w[1]==='what'&&/country|city|state/.test(q.toLowerCase()))) return 'where';
+    if(/what year|in what year|what date|when/.test(q.toLowerCase())) return 'when';
+    return w[0]+' '+(w[1]||''); };
+  const myStem = stem(f.vars[vi].q), cls = s => ['who','where','when'].includes(s) ? s : 'other', myCls = cls(myStem);
+  // One ranked list: same category first, then same deck; wrong question-type is heavily penalized
+  const cands = [];
+  FACTS.forEach(g=>{
+    if(g===f || g.deck!==f.deck) return;
+    g.vars.forEach((v,j)=>{
+      if(kind(v.a)!==k || seen.has(norm(v.a))) return;
+      const st = stem(v.q);
+      let s = Math.abs(v.a.length-ans.length)/Math.max(ans.length,8) + Math.random()*0.7;
+      s += g.cat===f.cat ? (j===vi ? 0 : 0.3) : 2.5;
+      s += cls(st)!==myCls ? 5 : (st!==myStem ? 0.8 : 0);
+      cands.push({a:v.a, s});
+    });
+  });
+  cands.sort((x,y)=>x.s-y.s);
+  for(const c of cands){ const n=norm(c.a); if(seen.has(n)) continue; seen.add(n); out.push(c.a); if(out.length===3) break; }
+  return out;
 }
 
-/* ===================== RENDER: START ===================== */
+/* ---------- Session building ---------- */
+function poolFor(mode){
+  let pool = FACTS.filter(f=>state.sel.has(f.cat));
+  if(mode==='weak') pool = pool.filter(f=>{ const p=P(f.id); return p.s>0 && p.b<=1; });
+  if(mode==='new')  pool = pool.filter(f=>!P(f.id).s);
+  return pool;
+}
+function buildItems(facts){
+  return facts.map(f=>{
+    const p = P(f.id);
+    let choices = f.vars.map((_,i)=>i);
+    if(choices.length>1 && p.l>=0) choices = choices.filter(i=>i!==p.l);
+    const vi = choices[Math.floor(Math.random()*choices.length)];
+    let mc = state.fmt==='mc' || (state.fmt==='mix' && Math.random()<0.5);
+    let opts = null;
+    if(mc){
+      const d = distractors(f, vi);
+      if(d.length===3) opts = shuffle([f.vars[vi].a, ...d]); else mc = false;
+    }
+    return { f, vi, mc, opts, choice:null, ok:null };
+  });
+}
+function buildSession(){
+  const pool = poolFor(state.mode);
+  const n = Math.min(state.count, pool.length);
+  let picked;
+  if(state.mode==='smart'){
+    const w = f=>{ const p=P(f.id); return p.s===0 ? 3 : [6,4,2.5,1.2,0.6][p.b]; };
+    picked = pool.map(f=>({f, k: Math.pow(Math.random(), 1/w(f))})).sort((a,b)=>b.k-a.k).slice(0,n).map(x=>x.f);
+    picked = shuffle(picked);
+  } else picked = shuffle(pool).slice(0,n);
+  return buildItems(picked);
+}
+
+/* ============================ START ============================ */
 function renderStart(){
-  setAccent(PALETTE[0]);
-  const maxCount = QUESTIONS.length;
+  clearTimer(); state.screen='start'; setAccent(PALETTE[0]);
+  const seenN = FACTS.filter(f=>P(f.id).s).length, mastN = FACTS.filter(isMastered).length;
+  const weakN = FACTS.filter(f=>{const p=P(f.id); return p.s>0 && p.b<=1;}).length;
   el.innerHTML = `
-    <div class="eyebrow">History, Earth Science &amp; Global Literacy</div>
+    <div class="eyebrow">History · Science · Culture</div>
     <h1>Watch, Guess, Learn</h1>
-    <div class="sub">A question appears on screen with a countdown. Answer it in your head before time runs out — pause anytime if you need more room to think — then reveal the answer and grade yourself.</div>
+    <div class="sub">Every fact can be asked from a few angles, and the quiz rotates them so you learn the material instead of memorizing the wording. Your progress is saved on this device. Facts you miss come back sooner.</div>
+    <div class="statline">
+      <div class="stat"><b>${FACTS.length}</b><span>facts</span></div>
+      <div class="stat"><b>${totalAngles()}</b><span>questions</span></div>
+      <div class="stat"><b>${seenN}</b><span>seen</span></div>
+      <div class="stat"><b>${mastN}</b><span>mastered</span></div>
+      <div class="stat"><b>${weakN}</b><span>weak spots</span></div>
+    </div>
 
     <div class="field">
-      <label>Categories</label>
-      <div class="chiprow" id="catChips"></div>
-      <div class="rowbtns">
-        <button class="smallbtn" id="allBtn">Select all</button>
-        <button class="smallbtn" id="noneBtn">Clear</button>
-      </div>
+      <div class="deckhead" style="margin-bottom:8px"><label style="color:var(--muted)">Categories</label>
+        <div class="rowbtns"><button class="smallbtn" data-all="1">Select all</button><button class="smallbtn" data-none="1">Clear</button></div></div>
+      ${DECKS.map((d,di)=>`
+        <div class="deck">
+          <div class="deckhead"><label>${esc(d)}</label>
+            <div class="rowbtns"><button class="smallbtn" data-deckall="${di}">All</button><button class="smallbtn" data-decknone="${di}">None</button></div></div>
+          <div class="chiprow">${CATS.filter(c=>c.deck===d).map(c=>{
+            const fs = FACTS.filter(f=>f.cat===c.cat), m = fs.filter(isMastered).length;
+            return `<div class="chip ${state.sel.has(c.cat)?'on':''}" data-cat="${esc(c.cat)}" style="--accent:${catColor[c.cat]}">${esc(c.cat)}<span class="pct">${m}/${fs.length}</span></div>`;
+          }).join('')}</div>
+        </div>`).join('')}
     </div>
 
-    <div class="field" style="display:flex; gap:28px; flex-wrap:wrap;">
-      <div>
-        <label>Questions this round</label>
-        <select id="countSel"></select>
-      </div>
-      <div>
-        <label>Timer per question</label>
-        <select id="timerSel">
-          <option value="10">10 seconds</option>
-          <option value="15" selected>15 seconds</option>
-          <option value="20">20 seconds</option>
-          <option value="0">No timer</option>
+    <div class="opts4">
+      <div><label>Mode</label>
+        <select id="modeSel">
+          <option value="smart">Smart mix</option>
+          <option value="weak">Weak spots only</option>
+          <option value="new">Unseen only</option>
+          <option value="random">Pure random</option>
         </select>
-      </div>
+        <small id="modeHint"></small></div>
+      <div><label>Format</label>
+        <select id="fmtSel">
+          <option value="mix">Mixed</option>
+          <option value="flash">Flashcard (self-grade)</option>
+          <option value="mc">Multiple choice</option>
+        </select></div>
+      <div><label>Questions</label><select id="countSel"></select></div>
+      <div><label>Timer</label>
+        <select id="timerSel"><option value="10">10 seconds</option><option value="15">15 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option><option value="0">No timer</option></select></div>
     </div>
 
-    <button class="primary" id="startBtn">Start Quiz</button>
+    <div class="startrow">
+      <button class="primary" id="startBtn">Start Quiz</button>
+      <button class="ghost" id="studyBtn">Study list</button>
+      ${REMOVED.size ? `<button class="linkbtn" id="copyRemBtn">Copy ${REMOVED.size} removed for Claude</button>` : ''}
+      <button class="linkbtn" id="resetBtn" ${REMOVED.size?'style="margin-left:14px"':''}>Reset progress</button>
+    </div>
+    <div class="warn" id="warn"></div>
   `;
 
-  const chipWrap = document.getElementById('catChips');
-  CATEGORIES.forEach(cat=>{
-    const chip = document.createElement('div');
-    chip.className = 'chip on';
-    chip.textContent = cat;
-    chip.style.setProperty('--accent', catColor[cat]);
-    chip.onclick = ()=>{
-      if(state.selectedCats.has(cat)){ state.selectedCats.delete(cat); chip.classList.remove('on'); }
-      else { state.selectedCats.add(cat); chip.classList.add('on'); }
-      refreshCountOptions();
-    };
-    chipWrap.appendChild(chip);
+  const redraw = ()=>{ saveSettings(); renderStart(); };
+  el.querySelectorAll('.chip').forEach(ch=>ch.onclick=()=>{
+    const c = ch.dataset.cat; state.sel.has(c) ? state.sel.delete(c) : state.sel.add(c); redraw();
   });
+  el.querySelector('[data-all]').onclick = ()=>{ state.sel = new Set(CATS.map(c=>c.cat)); redraw(); };
+  el.querySelector('[data-none]').onclick = ()=>{ state.sel = new Set(); redraw(); };
+  el.querySelectorAll('[data-deckall]').forEach(b=>b.onclick=()=>{ CATS.filter(c=>c.deck===DECKS[b.dataset.deckall]).forEach(c=>state.sel.add(c.cat)); redraw(); });
+  el.querySelectorAll('[data-decknone]').forEach(b=>b.onclick=()=>{ CATS.filter(c=>c.deck===DECKS[b.dataset.decknone]).forEach(c=>state.sel.delete(c.cat)); redraw(); });
 
-  document.getElementById('allBtn').onclick = ()=>{
-    state.selectedCats = new Set(CATEGORIES);
-    renderStart();
-  };
-  document.getElementById('noneBtn').onclick = ()=>{
-    state.selectedCats = new Set();
-    renderStart();
-  };
-
-  const countSel = document.getElementById('countSel');
-  function refreshCountOptions(){
-    const avail = QUESTIONS.filter(q=>state.selectedCats.has(q.cat)).length;
-    const options = [10,15,20,30,40,avail].filter((v,i,a)=>v>0 && v<=avail && a.indexOf(v)===i);
-    countSel.innerHTML = options.map(v=>`<option value="${v}">${v===avail? 'All ('+avail+')' : v}</option>`).join('');
-    if(!options.includes(state.count)) state.count = options[Math.min(1,options.length-1)] || avail;
+  const modeSel=document.getElementById('modeSel'), fmtSel=document.getElementById('fmtSel'), countSel=document.getElementById('countSel'), timerSel=document.getElementById('timerSel');
+  modeSel.value=state.mode; fmtSel.value=state.fmt; timerSel.value=String(state.timer);
+  const hints = { smart:'Weighted toward misses and unseen facts; mastered facts show up less often.', weak:'Only facts you’ve missed recently.', new:'Only facts you haven’t seen yet.', random:'Any fact, equal odds.' };
+  function refresh(){
+    document.getElementById('modeHint').textContent = hints[state.mode];
+    const avail = poolFor(state.mode).length;
+    const opts = [10,20,30,50,avail].filter((v,i,a)=>v>0 && v<=avail && a.indexOf(v)===i);
+    countSel.innerHTML = opts.map(v=>`<option value="${v}">${v===avail?'All ('+avail+')':v}</option>`).join('') || '<option value="0">0</option>';
+    if(!opts.includes(state.count)) state.count = opts.includes(20) ? 20 : (opts[opts.length-1]||0);
     countSel.value = state.count;
-    document.getElementById('startBtn').disabled = avail === 0;
+    document.getElementById('startBtn').disabled = avail===0;
+    document.getElementById('warn').textContent = avail===0 ? (state.sel.size===0 ? 'Pick at least one category.' : state.mode==='weak' ? 'No weak spots in these categories yet. Nice.' : state.mode==='new' ? 'You’ve seen everything in these categories.' : '') : '';
   }
-  refreshCountOptions();
-  countSel.onchange = ()=> state.count = parseInt(countSel.value,10);
-
-  const timerSel = document.getElementById('timerSel');
-  timerSel.value = String(state.timerDur);
-  timerSel.onchange = ()=> state.timerDur = parseInt(timerSel.value,10);
-
-  document.getElementById('startBtn').onclick = startQuiz;
+  refresh();
+  modeSel.onchange=()=>{ state.mode=modeSel.value; refresh(); saveSettings(); };
+  fmtSel.onchange=()=>{ state.fmt=fmtSel.value; saveSettings(); };
+  countSel.onchange=()=>{ state.count=parseInt(countSel.value,10); saveSettings(); };
+  timerSel.onchange=()=>{ state.timer=parseInt(timerSel.value,10); saveSettings(); };
+  document.getElementById('startBtn').onclick = ()=> startQuiz(buildSession());
+  document.getElementById('studyBtn').onclick = renderStudy;
+  const crb=document.getElementById('copyRemBtn');
+  if(crb) crb.onclick = ()=>{
+    const list = ALL_FACTS.filter(f=>REMOVED.has(f.id)).map(f=>f.cat+' | '+f.vars[0].q);
+    const txt = 'Trivia removals ('+list.length+'):\n'+list.join('\n');
+    const ok=()=>toast('Copied. Paste it to Claude to delete these for good.');
+    try{ navigator.clipboard.writeText(txt).then(ok,()=>prompt('Copy this:',txt)); }catch(e){ prompt('Copy this:',txt); }
+  };
+  document.getElementById('resetBtn').onclick = ()=>{ if(confirm('Reset all saved progress? This can’t be undone.')){ PROG={}; lsSet(LS_PROG,PROG); renderStart(); } };
 }
 
-/* ===================== QUIZ LOGIC ===================== */
-function startQuiz(){
-  const pool = QUESTIONS.filter(q=>state.selectedCats.has(q.cat));
-  state.session = shuffle(pool).slice(0, state.count);
-  state.idx = 0;
-  state.phase = 'q';
-  state.paused = false;
-  state.stats = {};
-  state.scoreCorrect = 0;
-  state.scoreSeen = 0;
-  state.missedIds = new Set();
-  state.screen = 'quiz';
+/* ============================ QUIZ ============================ */
+function startQuiz(items){
+  if(!items.length) return;
+  Object.assign(state, {session:items, idx:0, phase:'q', paused:false, stats:{}, correct:0, seen:0, missed:[], screen:'quiz'});
   renderQuiz();
 }
-
-function currentQ(){ return state.session[state.idx]; }
-
-function clearTimer(){
-  if(state.timerId){ clearInterval(state.timerId); state.timerId = null; }
-}
-
+const cur = ()=> state.session[state.idx];
+function clearTimer(){ if(state.timerId){ clearInterval(state.timerId); state.timerId=null; } }
 function startTimer(){
-  clearTimer();
-  if(state.timerDur <= 0) return;
-  state.remaining = state.timerDur;
-  updateTimerUI();
+  clearTimer(); if(state.timer<=0) return;
+  state.remaining = state.timer; updateTimerUI();
   state.timerId = setInterval(()=>{
     if(state.paused) return;
-    state.remaining -= 1;
-    updateTimerUI();
-    if(state.remaining <= 0){
-      clearTimer();
-      revealAnswer();
-    }
+    state.remaining--; updateTimerUI();
+    if(state.remaining<=0){ clearTimer(); cur().mc ? choose(null) : reveal(); }
   },1000);
 }
-
 function updateTimerUI(){
-  const numEl = document.getElementById('timernum');
-  const progEl = document.getElementById('ringprog');
-  if(!numEl) return;
-  numEl.textContent = state.remaining;
-  const total = state.timerDur;
-  const circumference = 2*Math.PI*11;
-  const pct = Math.max(0, state.remaining/total);
-  progEl.style.strokeDasharray = circumference;
-  progEl.style.strokeDashoffset = circumference * (1-pct);
+  const n=document.getElementById('timernum'), p=document.getElementById('ringprog'); if(!n) return;
+  n.textContent = state.remaining;
+  const C = 2*Math.PI*11; p.style.strokeDasharray=C; p.style.strokeDashoffset = C*(1-Math.max(0,state.remaining/state.timer));
 }
 
 function renderQuiz(){
-  const item = currentQ();
-  const color = catColor[item.cat];
-  setAccent(color);
-  const n = state.idx+1, total = state.session.length;
+  const it=cur(), f=it.f, v=f.vars[it.vi];
+  setAccent(catColor[f.cat]);
+  const n=state.idx+1, total=state.session.length;
+  const angle = f.vars.length>1 ? `<span class="angle">angle ${it.vi+1}/${f.vars.length}</span>` : '';
+  const timerHTML = (state.phase==='q' && state.timer>0) ? `
+    <div class="timerwrap"><div class="ring"><svg width="28" height="28" viewBox="0 0 28 28"><circle class="track" cx="14" cy="14" r="11"></circle><circle class="prog" id="ringprog" cx="14" cy="14" r="11"></circle></svg></div><div class="timernum" id="timernum">${state.timer}</div></div>` : '';
+  const head = `
+    <div class="qbar">
+      <div class="catlabel">${esc(f.cat)}${angle}</div>
+      <div class="meta"><div class="count">${n} / ${total}</div>${timerHTML}
+        ${state.phase==='q' ? '<button class="iconbtn" id="pauseBtn" title="Pause (P)">⏸</button>' : ''}
+        <button class="iconbtn" id="trashBtn" title="Remove this fact for good">🗑</button>
+        <button class="iconbtn" id="quitBtn" title="End round (Esc)">✕</button></div>
+    </div>
+    <div class="progressbar"><div style="width:${100*(state.idx)/total}%"></div></div>`;
+  const noteHTML = f.note ? `<div class="note"><b>Did you know</b>${esc(f.note)}</div>` : '';
 
-  const timerHTML = state.timerDur>0 ? `
-    <div class="timerwrap">
-      <div class="ring">
-        <svg width="28" height="28" viewBox="0 0 28 28">
-          <circle class="track" cx="14" cy="14" r="11"></circle>
-          <circle class="prog" id="ringprog" cx="14" cy="14" r="11"></circle>
-        </svg>
-      </div>
-      <div class="timernum" id="timernum">${state.timerDur}</div>
-    </div>` : `<div class="count">no timer</div>`;
-
-  if(state.phase === 'q'){
-    el.innerHTML = `
-      <div class="qbar">
-        <div class="catlabel">${item.cat}</div>
-        <div class="meta">
-          <div class="count">${n} / ${total}</div>
-          ${timerHTML}
-          <button class="iconbtn" id="pauseBtn" title="Pause">⏸</button>
-        </div>
-      </div>
+  if(it.mc){
+    const answered = state.phase==='a';
+    const optsHTML = it.opts.map((o,i)=>{
+      let cls='opt';
+      if(answered){ if(o===v.a) cls+=' right'; else if(i===it.choice) cls+=' wrong'; else cls+=' dim'; }
+      return `<button class="${cls}" data-i="${i}" ${answered?'disabled':''}><span class="k">${i+1}</span><span>${esc(o)}</span></button>`;
+    }).join('');
+    el.innerHTML = head + `
+      <div class="badgewrap"><div class="badge">${answered?'A':'Q'}</div></div>
+      <div class="qtext" style="min-height:80px">${esc(v.q)}</div>
+      <div class="mcgrid">${optsHTML}</div>
+      ${answered ? `<div class="verdict ${it.ok?'ok':'no'}">${it.ok?'✓ Correct':(it.choice===null?'⏱ Time’s up':'✕ Not quite')} — ${esc(v.a)}</div><div class="photo" id="photo" hidden></div>${noteHTML}` : ''}
+      <div class="footer"><div class="hint">${answered?'Space / Enter for next':'Press 1–4 or click'}</div>
+        ${answered?'<button class="primary" id="nextBtn">Next →</button>':''}</div>`;
+    if(!answered) el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>choose(+b.dataset.i));
+    else document.getElementById('nextBtn').onclick = advance;
+  } else if(state.phase==='q'){
+    el.innerHTML = head + `
       <div class="badgewrap"><div class="badge">Q</div></div>
-      <div class="qtext">${item.q}</div>
-      <div class="footer">
-        <div class="hint">Press space or click to reveal</div>
-        <button class="primary" id="revealBtn">Reveal Answer</button>
-      </div>
-    `;
-    document.getElementById('revealBtn').onclick = revealAnswer;
-    document.getElementById('pauseBtn').onclick = togglePause;
-    startTimer();
+      <div class="qtext">${esc(v.q)}</div>
+      <div class="footer"><div class="hint">Space to reveal · P to pause</div><button class="primary" id="revealBtn">Reveal Answer</button></div>`;
+    document.getElementById('revealBtn').onclick = reveal;
   } else {
-    clearTimer();
-    el.innerHTML = `
-      <div class="qbar">
-        <div class="catlabel">${item.cat}</div>
-        <div class="meta">
-          <div class="count">${n} / ${total}</div>
-        </div>
-      </div>
-      <div class="badgewrap">
-        <div class="badge">A</div>
-        <div class="fadedq">${item.q}</div>
-      </div>
-      <div class="atext">${item.a}</div>
-      <div class="footer">
-        <div class="hint">How'd you do?</div>
-        <div class="gradebtns">
-          <button class="gradebtn miss" id="missBtn">✕ Missed it</button>
-          <button class="gradebtn got" id="gotBtn">✓ Got it</button>
-        </div>
-      </div>
-    `;
-    document.getElementById('missBtn').onclick = ()=>grade(false);
-    document.getElementById('gotBtn').onclick = ()=>grade(true);
+    el.innerHTML = head + `
+      <div class="badgewrap"><div class="badge">A</div><div class="fadedq">${esc(v.q)}</div></div>
+      <div class="atext">${esc(v.a)}</div><div class="photo" id="photo" hidden></div>${noteHTML}
+      <div class="footer"><div class="hint">How'd you do? (← / 1 missed · → / 2 got it)</div>
+        <div class="gradebtns"><button class="gradebtn miss" id="missBtn">✕ Missed it</button><button class="gradebtn got" id="gotBtn">✓ Got it</button></div></div>`;
+    document.getElementById('missBtn').onclick=()=>{ grade(false); advance(); };
+    document.getElementById('gotBtn').onclick=()=>{ grade(true); advance(); };
   }
+  const pb=document.getElementById('pauseBtn'); if(pb) pb.onclick=togglePause;
+  document.getElementById('quitBtn').onclick = quit;
+  document.getElementById('trashBtn').onclick = trashCurrent;
+  if(state.phase==='a') showImage(it);
+  if(state.phase==='q') startTimer();
 }
-
-function revealAnswer(){
-  clearTimer();
-  state.phase = 'a';
-  renderQuiz();
+/* ---------- Photos from Wikipedia (places & things only, never people) ---------- */
+const NO_PHOTO_CATS = new Set(['US Presidents','Generals','Film Directors','Famous Painters','Female CEOs','Trailblazing Women','Famous Scientists','Scientific Discoveries','Top Writers','Famous Inventions','Famous Explorers',"History's Diseases",'Greek Gods','Zodiac Signs','Record Labels','Film Studios']);
+const IMG_SUBJECT = {
+  'In which country is Petra located?':'Petra','In which city is Christ the Redeemer located?':'Christ the Redeemer (statue)',
+  'In which city is the Burj Khalifa located?':'Burj Khalifa','In which country is Machu Picchu located?':'Machu Picchu',
+  'In which country is the Taj Mahal located?':'Taj Mahal','In which country is Angkor Wat located?':'Angkor Wat',
+  'In which city is the Hagia Sophia located?':'Hagia Sophia','In which city is the Parthenon located?':'Parthenon',
+  'Where are the Moai statues located?':'Moai','In which country is Stonehenge located?':'Stonehenge',
+  'In which city is the Golden Gate Bridge located?':'Golden Gate Bridge','In which U.S. state is Mount Rushmore located?':'Mount Rushmore',
+  'In which country are the Pyramids of Giza?':'Great Pyramid of Giza','In which city is the Colosseum?':'Colosseum',
+  'In which country is Chichén Itzá?':'Chichen Itza','In which city is the Sagrada Família?':'Sagrada Família',
+  'Which country gave the Statue of Liberty to the United States?':'Statue of Liberty','In which Spanish city is the Alhambra palace?':'Alhambra',
+  'What are the five Great Lakes?':'Great Lakes','What are Earth\'s four major layers?':'Structure of Earth',
+  'What is the \'Ring of Fire\'?':'Ring of Fire','What was the supercontinent that broke apart about 200 million years ago?':'Pangaea',
+  'What are the planets in order from the Sun?':'Solar System','Which galaxy contains our solar system?':'Milky Way',
+  'Which two Japanese cities were hit by atomic bombs?':'Atomic bombings of Hiroshima and Nagasaki',
+  'What was the Allied invasion of Normandy called?':'Normandy landings','What type of warfare became synonymous with the Western Front?':'Trench warfare',
+  'What was the Holocaust?':null,
+  'Which ancient civilization is known for philosophy, democracy, theater and the Olympic Games?':'Ancient Greece',
+  'Which Mesoamerican civilization is known for chinampa farming and human sacrifice?':'Tenochtitlan',
+  'Which civilization is known for roads, aqueducts, law and a vast empire?':'Ancient Rome',
+  'Which civilization is known for an advanced calendar, astronomy and pyramid temples?':'Maya civilization',
+  'Which civilization built the pyramids and used hieroglyphic writing?':'Ancient Egypt',
+  'Which civilization in modern Iraq is considered one of the first, known for cuneiform?':'Cuneiform',
+  'Which civilization gave us paper, gunpowder, silk and the compass?':'Great Wall of China',
+  'Which Andean civilization built Machu Picchu and a vast road network?':'Machu Picchu',
+  'Which Bronze Age civilization built Harappa and Mohenjo-daro?':'Mohenjo-daro',
+  'Which seafaring civilization created the alphabet that became the ancestor of ours?':'Phoenicia',
+  'What type of warfare became synonymous with the Western Front?':'Trench warfare',
+  'Which WWI battle saw the first use of tanks in combat?':'Battle of the Somme',
+  'What was the failed 1915–16 Allied campaign to seize the Dardanelles from the Ottomans?':'Gallipoli campaign',
+  'What event brought the United States directly into WWII?':'Attack on Pearl Harbor',
+  'What battle is considered the turning point of the Pacific War?':'Battle of Midway',
+  'What 1215 document limited the English monarch\'s power and became a symbol of rule of law?':'Magna Carta',
+  'What are the first ten amendments to the Constitution called?':'United States Bill of Rights',
+  'What are the five major renewable energy sources?':'Renewable energy','What does PV stand for?':'Solar panel',
+  'What renewable energy source uses Earth\'s internal heat?':'Geothermal power','What renewable energy source uses moving water?':'Hydroelectricity',
+  'What is offshore wind?':'Offshore wind power','What is tidal power?':'Tidal power',
+  'Which theory states all living organisms are made of cells?':null,'What is Darwin\'s mechanism for evolution called?':null,
+  'What law says element properties repeat periodically by atomic number?':null
+};
+// History categories: only the hand-picked subjects above (articles there often lead with portraits)
+const CURATED_ONLY = new Set(['World War I','World War II','Historical Documents & Court Cases','Civilizations','US Presidents','Renewable Energy']);
+let IMGCACHE = lsGet(LS_IMG, {});
+function imgSubject(it){
+  const f=it.f, v=f.vars[it.vi], q0=f.vars[0].q;
+  if(q0 in IMG_SUBJECT) return IMG_SUBJECT[q0];
+  if(NO_PHOTO_CATS.has(f.cat) || CURATED_ONLY.has(f.cat)) return null;
+  if(/^(who|whose)\b/i.test(v.q)) return null;
+  let a=v.a.replace(/\(.*?\)/g,'').replace(/^the /i,'').split(/ — | \/ /)[0].trim();
+  if(kind(a)!=='text' || /\d/.test(a) || a.length>45) return null;
+  if((a.match(/,/g)||[]).length>=2 || / and /.test(a)) return null;
+  if(/,/.test(a)) a=a.split(',')[0].trim();
+  if(/['’=²]/.test(a) || /^(Relativity|Schrödinger Equation|Quantum mechanics)$/i.test(a)) return null;   // named after people, often a portrait
+  return a;
 }
-
-function grade(correct){
-  const item = currentQ();
-  if(!state.stats[item.cat]) state.stats[item.cat] = {correct:0,total:0};
-  state.stats[item.cat].total += 1;
-  if(correct){ state.stats[item.cat].correct += 1; }
-  else { state.missedIds.add(item.id); }
-  state.scoreSeen += 1;
-  if(correct) state.scoreCorrect += 1;
-
-  if(state.idx+1 >= state.session.length){
-    state.screen = 'end';
-    renderEnd();
-  } else {
-    state.idx += 1;
-    state.phase = 'q';
-    renderQuiz();
-  }
+async function lookupImage(title){
+  if(title in IMGCACHE) return IMGCACHE[title];
+  let out=null;
+  try{
+    const r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title.replace(/ /g,'_'))+'?redirect=true');
+    if(r.ok){
+      const j=await r.json();
+      if(j.type!=='disambiguation' && j.thumbnail && j.wikibase_item){
+        const w=await fetch('https://www.wikidata.org/w/api.php?action=wbgetclaims&property=P31&format=json&origin=*&entity='+j.wikibase_item);
+        const wj=await w.json(), p31=(wj.claims&&wj.claims.P31)||[];
+        const isPerson = p31.some(c=>c.mainsnak&&c.mainsnak.datavalue&&c.mainsnak.datavalue.value.id==='Q5');
+        if(!isPerson) out={src:j.thumbnail.source.replace(/\/\d+px-/,'/640px-'), title:j.title, url:(j.content_urls&&j.content_urls.desktop.page)||''};
+      }
+    }
+  }catch(e){ return null; }   // network error: don't cache, try again next time
+  IMGCACHE[title]=out; lsSet(LS_IMG, IMGCACHE);
+  return out;
 }
-
+async function showImage(it){
+  const subj=imgSubject(it); if(!subj) return;
+  const box=document.getElementById('photo'); if(!box) return;
+  const r=await lookupImage(subj);
+  if(!r || cur()!==it || state.phase!=='a') return;
+  const b=document.getElementById('photo'); if(!b) return;
+  b.innerHTML=`<img src="${esc(r.src)}" alt="${esc(r.title)}" onerror="this.parentNode.remove()"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)} · Wikipedia</a>`;
+  b.hidden=false;
+}
+function reveal(){ clearTimer(); state.phase='a'; renderQuiz(); }
+function trashCurrent(){
+  const it=cur(), f=it.f, idx=state.idx; clearTimer();
+  removeFact(f);
+  state.session.splice(idx,1);
+  const undo=()=>{ restoreFact(f); };
+  toast('Removed for good.', 'Undo', undo);
+  if(state.idx >= state.session.length){ return state.seen ? renderEnd() : renderStart(); }
+  state.phase='q'; renderQuiz();
+}
+function choose(i){
+  const it=cur(); clearTimer();
+  it.choice=i; it.ok = i!==null && it.opts[i]===it.f.vars[it.vi].a;
+  grade(it.ok); state.phase='a'; renderQuiz();
+}
+function grade(ok){
+  const it=cur(), c=it.f.cat;
+  it.ok = ok; record(it.f, it.vi, ok);
+  state.stats[c] = state.stats[c] || {correct:0,total:0};
+  state.stats[c].total++; state.seen++;
+  if(ok){ state.stats[c].correct++; state.correct++; } else state.missed.push(it);
+}
+function advance(){
+  if(state.idx+1 >= state.session.length) return renderEnd();
+  state.idx++; state.phase='q'; renderQuiz();
+}
+function quit(){ clearTimer(); state.paused=false; state.seen ? renderEnd() : renderStart(); }
 function togglePause(){
   state.paused = !state.paused;
   if(state.paused){
-    const overlay = document.createElement('div');
-    overlay.className = 'pauseOverlay';
-    overlay.id = 'pauseOverlay';
-    overlay.innerHTML = `<h2>Paused</h2><button class="primary" id="resumeBtn">Resume</button>`;
-    document.querySelector('.card').appendChild(overlay);
-    document.getElementById('resumeBtn').onclick = togglePause;
-  } else {
-    const o = document.getElementById('pauseOverlay');
-    if(o) o.remove();
-  }
+    const o=document.createElement('div'); o.className='pauseOverlay'; o.id='pauseOverlay';
+    o.innerHTML='<h2>Paused</h2><button class="primary" id="resumeBtn">Resume</button>';
+    document.querySelector('.card').appendChild(o);
+    document.getElementById('resumeBtn').onclick=togglePause;
+  } else { const o=document.getElementById('pauseOverlay'); if(o) o.remove(); }
 }
 
-/* ===================== END SCREEN ===================== */
+/* ============================ END ============================ */
 function renderEnd(){
-  clearTimer();
-  setAccent(PALETTE[1]);
-  const pct = state.scoreSeen ? Math.round(100*state.scoreCorrect/state.scoreSeen) : 0;
-  const rows = Object.keys(state.stats).sort().map(cat=>{
-    const s = state.stats[cat];
-    return `<div class="brow"><div class="cn" style="color:${catColor[cat]}">${cat}</div><div class="cs">${s.correct} / ${s.total}</div></div>`;
+  clearTimer(); state.screen='end'; setAccent(PALETTE[1]);
+  const pct = state.seen ? Math.round(100*state.correct/state.seen) : 0;
+  const rows = Object.keys(state.stats).sort().map(c=>{
+    const s=state.stats[c], fs=FACTS.filter(f=>f.cat===c), m=fs.filter(isMastered).length;
+    return `<div class="brow"><div style="color:${catColor[c]}">${esc(c)}</div><div class="cs">${s.correct} / ${s.total} &nbsp;·&nbsp; ${m}/${fs.length} mastered</div></div>`;
   }).join('');
-
+  const missed = state.missed.map(it=>{ const v=it.f.vars[it.vi]; return `<div class="mrow">${esc(v.q)}<br><span class="ma">${esc(v.a)}</span></div>`; }).join('');
   el.innerHTML = `
     <div class="eyebrow">Round complete</div>
-    <h1>Nice work.</h1>
-    <div class="scoreBig">${state.scoreCorrect} / ${state.scoreSeen}</div>
-    <div class="sub">${pct}% self-graded correct</div>
+    <h1>${pct>=90?'Outstanding.':pct>=70?'Nice work.':pct>=50?'Solid round.':'Keep at it.'}</h1>
+    <div class="scoreBig">${state.correct} / ${state.seen}</div>
+    <div class="sub">${pct}% correct</div>
     <div class="breakdown">${rows}</div>
+    ${missed ? `<div class="missedlist"><h3>Review your misses</h3>${missed}</div>` : ''}
     <div class="actions">
-      <button class="primary" id="retryBtn">Retry Same Set</button>
-      <button class="ghost" id="missedBtn" ${state.missedIds.size===0 ? 'disabled':''}>Retry Missed Only (${state.missedIds.size})</button>
-      <button class="ghost" id="newBtn">New Session</button>
-    </div>
-  `;
-
-  document.getElementById('retryBtn').onclick = ()=>{
-    state.idx=0; state.phase='q'; state.paused=false; state.stats={}; state.scoreCorrect=0; state.scoreSeen=0; state.missedIds=new Set();
-    state.session = shuffle(state.session);
-    state.screen='quiz'; renderQuiz();
-  };
-  document.getElementById('newBtn').onclick = ()=>{ state.screen='start'; renderStart(); };
-  const missedBtn = document.getElementById('missedBtn');
-  if(missedBtn && !missedBtn.disabled){
-    missedBtn.onclick = ()=>{
-      state.session = shuffle(QUESTIONS.filter(q=>state.missedIds.has(q.id)));
-      state.idx=0; state.phase='q'; state.paused=false; state.stats={}; state.scoreCorrect=0; state.scoreSeen=0; state.missedIds=new Set();
-      state.screen='quiz'; renderQuiz();
-    };
-  }
+      <button class="primary" id="againBtn">New round</button>
+      <button class="ghost" id="missedBtn" ${state.missed.length?'':'disabled'}>Retry missed (${state.missed.length})</button>
+      <button class="ghost" id="homeBtn">Home</button>
+    </div>`;
+  document.getElementById('againBtn').onclick = ()=> startQuiz(buildSession());
+  document.getElementById('homeBtn').onclick = renderStart;
+  const mb=document.getElementById('missedBtn');
+  if(state.missed.length) mb.onclick = ()=> startQuiz(buildItems(shuffle(state.missed.map(it=>it.f))));
 }
 
-/* ===================== KEYBOARD ===================== */
-document.addEventListener('keydown', (e)=>{
-  if(state.screen !== 'quiz') return;
-  if(e.code === 'Space'){
-    e.preventDefault();
-    if(state.phase==='q') revealAnswer();
+/* ============================ STUDY LIST ============================ */
+function renderStudy(){
+  clearTimer(); state.screen='study'; setAccent(PALETTE[3]);
+  el.innerHTML = `
+    <div class="eyebrow">Study list</div>
+    <h1>Everything in the bank</h1>
+    <div class="sub">Every fact with all the ways it gets asked. Dots show how well you know it (●●●○○ or higher counts as mastered).</div>
+    <div class="studybar">
+      <input type="search" id="q" placeholder="Search questions, answers, notes…">
+      <select id="cf"><option value="">All categories</option>
+        ${DECKS.map(d=>`<optgroup label="${esc(d)}">${CATS.filter(c=>c.deck===d).map(c=>`<option>${esc(c.cat)}</option>`).join('')}</optgroup>`).join('')}
+        <option value="__weak">⚠ Weak spots</option><option value="__new">Unseen</option><option value="__removed">🗑 Removed</option>
+      </select>
+    </div>
+    <div class="scount" id="sc"></div>
+    <div id="list"></div>
+    <div class="actions"><button class="ghost" id="backBtn">← Back</button></div>`;
+  const q=document.getElementById('q'), cf=document.getElementById('cf');
+  function draw(){
+    const term=q.value.trim().toLowerCase(), c=cf.value;
+    const src = c==='__removed' ? ALL_FACTS.filter(f=>REMOVED.has(f.id)) : FACTS;
+    const rows = src.filter(f=>{
+      const p=P(f.id);
+      if(c==='__weak' && !(p.s>0 && p.b<=1)) return false;
+      if(c==='__new' && p.s) return false;
+      if(c && c[0]!=='_' && f.cat!==c) return false;
+      if(!term) return true;
+      return (f.vars.map(v=>v.q+' '+v.a).join(' ')+' '+f.note).toLowerCase().includes(term);
+    });
+    document.getElementById('sc').textContent = `${rows.length} fact${rows.length===1?'':'s'}`;
+    document.getElementById('list').innerHTML = rows.map(f=>{
+      const p=P(f.id), dots = '●'.repeat(p.b)+'○'.repeat(4-p.b);
+      const btn = REMOVED.has(f.id) ? `<button class="smallbtn" data-restore="${f.id}">Restore</button>` : `<button class="smallbtn" data-rm="${f.id}" title="Remove for good">🗑</button>`;
+      return `<div class="srow"><div class="sc"><span style="color:${catColor[f.cat]}">${esc(f.cat)}</span><span style="display:flex;gap:10px;align-items:center"><span class="dots" title="${p.s} seen, ${p.r} right">${p.s?dots:'unseen'}</span>${btn}</span></div>
+        ${f.vars.map(v=>`<div class="sv">${esc(v.q)} → <span class="sa">${esc(v.a)}</span></div>`).join('')}
+        ${f.note?`<div class="sn">${esc(f.note)}</div>`:''}</div>`;
+    }).join('');
+    const byId = id => ALL_FACTS.find(f=>f.id===id);
+    document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ const f=byId(b.dataset.rm); removeFact(f); draw(); toast('Removed for good.','Undo',()=>{ restoreFact(f); draw(); }); });
+    document.querySelectorAll('[data-restore]').forEach(b=>b.onclick=()=>{ restoreFact(byId(b.dataset.restore)); draw(); toast('Restored.'); });
   }
-  if(e.key==='p' || e.key==='P'){
-    togglePause();
+  q.oninput=draw; cf.onchange=draw; draw(); q.focus();
+  document.getElementById('backBtn').onclick=renderStart;
+}
+
+/* ============================ KEYBOARD ============================ */
+document.addEventListener('keydown', e=>{
+  if(state.screen!=='quiz') return;
+  if(e.key==='p'||e.key==='P'){ if(state.phase==='q') togglePause(); return; }
+  if(state.paused) return;
+  if(e.key==='Escape'){ quit(); return; }
+  const it=cur();
+  if(state.phase==='q'){
+    if(it.mc && ['1','2','3','4'].includes(e.key)){ choose(+e.key-1); }
+    else if(!it.mc && (e.code==='Space'||e.key==='Enter')){ e.preventDefault(); reveal(); }
+  } else {
+    if(it.mc && (e.code==='Space'||e.key==='Enter')){ e.preventDefault(); advance(); }
+    else if(!it.mc){
+      if(e.key==='1'||e.key==='ArrowLeft'){ grade(false); advance(); }
+      else if(e.key==='2'||e.key==='ArrowRight'){ grade(true); advance(); }
+    }
   }
 });
 
-/* ===================== INIT ===================== */
 renderStart();
 </script>
 </body>
