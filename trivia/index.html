@@ -874,7 +874,7 @@ const BANK = {
 
 /* ============================ ENGINE ============================ */
 const PALETTE = ["#e8a33d","#4fb286","#c15b5b","#6c8fc7","#b98bd1","#d4c05e","#5fafaf","#d17a9e","#8fa85e","#c98a4b","#7ea0e0","#e0a8c8"];
-const LS_PROG = 'trivia_master_progress_v1', LS_SET = 'trivia_master_settings_v1', LS_REM = 'trivia_master_removed_v1', LS_IMG = 'trivia_master_img_v1';
+const LS_PROG = 'trivia_master_progress_v1', LS_SET = 'trivia_master_settings_v1', LS_REM = 'trivia_master_removed_v1', LS_IMG = 'trivia_master_img_v2';
 const lsGet = (k,d)=>{ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } };
 const lsSet = (k,v)=>{ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
 const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1250,7 +1250,7 @@ async function lookupImage(title){
         const w=await fetch('https://www.wikidata.org/w/api.php?action=wbgetclaims&property=P31&format=json&origin=*&entity='+j.wikibase_item);
         const wj=await w.json(), p31=(wj.claims&&wj.claims.P31)||[];
         const isPerson = p31.some(c=>c.mainsnak&&c.mainsnak.datavalue&&c.mainsnak.datavalue.value.id==='Q5');
-        if(!isPerson) out={src:j.thumbnail.source.replace(/\/\d+px-/,'/640px-'), title:j.title, url:(j.content_urls&&j.content_urls.desktop.page)||''};
+        if(!isPerson) out={src:j.thumbnail.source.replace(/\/\d+px-/,'/500px-'), small:j.thumbnail.source, title:j.title, url:(j.content_urls&&j.content_urls.desktop.page)||''};
       }
     }
   }catch(e){ return null; }   // network error: don't cache, try again next time
@@ -1263,7 +1263,7 @@ async function showImage(it){
   const r=await lookupImage(subj);
   if(!r || cur()!==it || state.phase!=='a') return;
   const b=document.getElementById('photo'); if(!b) return;
-  b.innerHTML=`<img src="${esc(r.src)}" alt="${esc(r.title)}" onerror="this.parentNode.remove()"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)} · Wikipedia</a>`;
+  b.innerHTML=`<img src="${esc(r.src)}" data-small="${esc(r.small||'')}" alt="${esc(r.title)}" onerror="if(this.dataset.small&&this.src!==this.dataset.small){this.src=this.dataset.small}else{this.parentNode.remove()}"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)} · Wikipedia</a>`;
   b.hidden=false;
 }
 function reveal(){ clearTimer(); state.phase='a'; renderQuiz(); }
