@@ -1140,6 +1140,7 @@ function renderQuiz(){
       <div class="catlabel">${esc(f.cat)}${angle}</div>
       <div class="meta"><div class="count">${n} / ${total}</div>${timerHTML}
         ${state.phase==='q' ? '<button class="iconbtn" id="pauseBtn" title="Pause (P)">⏸</button>' : ''}
+        ${state.idx>0 ? '<button class="iconbtn" id="prevBtn" title="See the previous question">←</button>' : ''}
         <button class="iconbtn" id="trashBtn" title="Remove this fact for good">🗑</button>
         <button class="iconbtn" id="quitBtn" title="End round (Esc)">✕</button></div>
     </div>
@@ -1180,6 +1181,7 @@ function renderQuiz(){
   const pb=document.getElementById('pauseBtn'); if(pb) pb.onclick=togglePause;
   document.getElementById('quitBtn').onclick = quit;
   document.getElementById('trashBtn').onclick = trashCurrent;
+  const pv=document.getElementById('prevBtn'); if(pv) pv.onclick=()=>openReview(state.idx-1);
   if(state.phase==='a') showImage(it);
   if(state.phase==='q') startTimer();
 }
@@ -1267,6 +1269,36 @@ async function showImage(it){
   b.hidden=false;
 }
 function reveal(){ clearTimer(); state.phase='a'; renderQuiz(); }
+/* ---------- Look back at earlier questions (read-only) ---------- */
+let resumeAt = null;
+function openReview(i){
+  if(state.screen==='quiz'){ resumeAt = (state.phase==='q' && state.timer>0) ? state.remaining : null; clearTimer(); }
+  state.screen='review';
+  const it=state.session[i], f=it.f, v=f.vars[it.vi];
+  setAccent(catColor[f.cat]);
+  const res = it.ok===true ? '<span class="verdict ok">✓ You got it</span>' : it.ok===false ? '<span class="verdict no">✕ Missed</span>' : '';
+  const opts = it.mc && it.opts ? `<div class="mcgrid">${it.opts.map((o,k)=>`<div class="opt ${o===v.a?'right':(k===it.choice?'wrong':'dim')}"><span class="k">${k+1}</span><span>${esc(o)}</span></div>`).join('')}</div>` : '';
+  el.innerHTML = `
+    <div class="qbar"><div class="catlabel">${esc(f.cat)} <span class="angle">looking back · ${i+1} / ${state.session.length}</span></div>
+      <div class="meta">${i>0?'<button class="iconbtn" id="olderBtn" title="Further back">←</button>':''}</div></div>
+    <div class="badgewrap"><div class="badge">A</div><div class="fadedq">${esc(v.q)}</div></div>
+    <div class="atext">${esc(v.a)}</div>${opts}
+    <div style="margin-top:10px">${res}</div>
+    <div class="photo" id="photo" hidden></div>
+    ${f.note?`<div class="note"><b>Did you know</b>${esc(f.note)}</div>`:''}
+    <div class="footer"><div class="hint">Nothing here changes your score.</div>
+      <button class="primary" id="resumeQBtn">Back to question ${state.idx+1} →</button></div>`;
+  const ob=document.getElementById('olderBtn'); if(ob) ob.onclick=()=>openReview(i-1);
+  document.getElementById('resumeQBtn').onclick=closeReview;
+  const subj=imgSubject(it);
+  if(subj) lookupImage(subj).then(r=>{ const b=document.getElementById('photo'); if(!r||!b||state.screen!=='review') return;
+    b.innerHTML=`<img src="${esc(r.src)}" data-small="${esc(r.small||'')}" alt="${esc(r.title)}" onerror="if(this.dataset.small&&this.src!==this.dataset.small){this.src=this.dataset.small}else{this.parentNode.remove()}"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)} · Wikipedia</a>`; b.hidden=false; });
+}
+function closeReview(){
+  state.screen='quiz'; renderQuiz();
+  if(resumeAt!==null && state.phase==='q'){ state.remaining=resumeAt; updateTimerUI(); }
+  resumeAt=null;
+}
 function trashCurrent(){
   const it=cur(), f=it.f, idx=state.idx; clearTimer();
   removeFact(f);
