@@ -199,6 +199,12 @@ const WARDROBE = {
     {id:'ou-black',   name:'Black overcoat',              color:'black', kind:'overcoat'},
     {id:'ou-trench',  name:'Beige trench coat',           color:'beige', kind:'trench'}
   ],
+  // belts: kind = the shoe color they go with
+  belts: [
+    {id:'be-brown', name:'Brown leather belt', color:'brown', kind:'brown'},
+    {id:'be-black', name:'Black leather belt', color:'black', kind:'black'},
+    {id:'be-grey',  name:'Grey belt',          color:'grey',  kind:'black', w:.6}
+  ],
   gloves: [
     {id:'gl-black', name:'Black gloves', color:'black'}
   ],
@@ -400,11 +406,19 @@ const ICON_LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 const ICON_UNLOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>';
 const ICON_ROLL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>';
 
+function pickBelt(){
+  const shoe = fit.shoes.color==='black' ? 'black' : 'brown';
+  if (fit._belt && fit._beltFor===fit.shoes.id && WARDROBE.belts.includes(fit._belt)) return fit._belt;
+  const c = WARDROBE.belts.filter(b=>b.kind===shoe && !st.out.includes(b.id));
+  let b = {name:cap(fit.shoes.color)+' leather belt', color:fit.shoes.color};
+  if (c.length){ const tot=c.reduce((a,x)=>a+(x.w??1),0); let r=Math.random()*tot; b=c.find(x=>(r-=(x.w??1))<=0)||c[0]; }
+  fit._belt=b; fit._beltFor=fit.shoes.id; return b;
+}
 function derived(){
   const pc = st.mode==='suit' ? fit.suit.color : fit.pants.color;
   const light = LIGHT_SOCK_PANTS.includes(pc);
   return {
-    belt:{name:cap(fit.shoes.color)+' leather belt', color:fit.shoes.color},
+    belt: pickBelt(),
     socks:{name:(light?'Light':'Dark')+' socks', color: light ? 'beige' : 'navy'}
   };
 }
@@ -433,7 +447,7 @@ function render(){
          <button class="ib" data-roll="${slot}" aria-label="Swap this piece">${ICON_ROLL}</button>`}
     </div>`;
   }
-  const notes=[`Belt matches the shoes · ${d.socks.name.toLowerCase()} to blend with the ${st.mode==='suit'?'suit':'pants'}`];
+  const notes=[`Belt goes with the shoes · ${d.socks.name.toLowerCase()} to blend with the ${st.mode==='suit'?'suit':'pants'}`];
   if (fit._s < .35) notes.push('Bolder combo. Reroll if it’s not you today.');
   html += `<div class="note">${notes.join('<br>')}</div>`;
   document.getElementById('fit').innerHTML = html;
@@ -456,14 +470,15 @@ function renderHist(){
   el.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.h; openHist = openHist===i ? -1 : i; renderHist(); });
 }
 let editing=false;
-const CAT_LABEL = {shirts:'Shirt',knits:'Sweater / quarter-zip',layers:'Vest / blazer',pants:'Pants',suits:'Suit',outer:'Outerwear',scarves:'Scarf',gloves:'Gloves',shoes:'Shoes',watches:'Watch'};
+const CAT_LABEL = {shirts:'Shirt',knits:'Sweater / quarter-zip',layers:'Vest / blazer',pants:'Pants',suits:'Suit',outer:'Outerwear',scarves:'Scarf',gloves:'Gloves',shoes:'Shoes',belts:'Belt',watches:'Watch'};
 const KINDS = {knits:[['sweater','Sweater'],['qz','Quarter-zip']],
                layers:[['gilet','Puffer / quilted vest'],['waistcoat','Suit-style vest'],['blazer','Blazer / sport coat']],
                outer:[['jacket','Jacket'],['overcoat','Overcoat'],['trench','Trench / raincoat']],
+               belts:[['brown','Goes with brown shoes'],['black','Goes with black shoes']],
                watches:[['steel','Metal bracelet'],['brown','Brown leather strap'],['black','Black leather strap']]};
 const MUST_KEEP = ['shirts','pants','shoes','watches','suits'];
 const colorName = c => ({cottoncandy:'Cotton candy blue',powderblue:'Powder blue',skyblue:'Sky blue',lightblue:'Light blue',greybrown:'Grey-brown'}[c] || cap(c));
-const WARD_GROUPS=[['Shirts','shirts'],['Knits & quarter-zips','knits'],['Vests & blazers','layers'],['Pants','pants'],['Suits','suits'],['Outerwear','outer'],['Scarves','scarves'],['Gloves','gloves'],['Shoes','shoes'],['Watches','watches']];
+const WARD_GROUPS=[['Shirts','shirts'],['Knits & quarter-zips','knits'],['Vests & blazers','layers'],['Pants','pants'],['Suits','suits'],['Outerwear','outer'],['Scarves','scarves'],['Gloves','gloves'],['Shoes','shoes'],['Belts','belts'],['Watches','watches']];
 
 function renderWardrobe(){
   document.getElementById('wardHint').textContent = editing
@@ -472,7 +487,7 @@ function renderWardrobe(){
   document.getElementById('editToggle').classList.toggle('on',editing);
   document.getElementById('editToggle').textContent = editing ? 'Done editing' : 'Edit wardrobe';
   document.getElementById('addPanel').hidden = !editing;
-  const groups = editing ? WARD_GROUPS : WARD_GROUPS.filter(g=>!['shoes','watches'].includes(g[1]));
+  const groups = editing ? WARD_GROUPS : WARD_GROUPS.filter(g=>!['shoes','watches','belts'].includes(g[1]));
   document.getElementById('wardrobe').innerHTML = groups.map(([t,k])=>
     `<div class="grp">${t}</div><div class="items">`+
     WARDROBE[k].map(i=>`<button class="it ${!editing&&st.out.includes(i.id)?'out':''}" data-${editing?'del':'out'}="${i.id}" data-cat="${k}"><span class="dot" style="background:${COLORS[i.color]||'#999'}"></span>${i.name.replace(' (as a blazer)','')}${editing?'<span class="x">×</span>':''}</button>`).join('')+
